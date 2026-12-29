@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Image Color Picker - Pick HEX and RGB Colors from an Image" description="Pick a color from a JPG, PNG or WebP image by clicking or entering pixel coordinates. Copy HEX, RGB and alpha codes, with zoom and local processing.">
+<div class="container-shell py-10 md:py-14" id="color-picker">
+<nav aria-label="Breadcrumb" class="text-sm text-muted"><a class="underline" href="/">Home</a> / <a class="underline" href="/tools/image-tools/">Image tools</a> / Color picker</nav>
+<h1 class="text-4xl md:text-5xl font-bold tracking-tight mt-6">Image Color Picker</h1>
+<p class="text-lg text-muted mt-3 max-w-3xl">Pick a color from any point in a still JPG, PNG or WebP image. Click or tap the preview, zoom in for more control, or enter exact pixel coordinates. Copy the HEX, RGB or RGBA color code directly from the result. The image stays in your browser.</p>
+<section class="mt-8 grid lg:grid-cols-[1.15fr_.85fr] gap-5 items-start" aria-label="Image color picker">
+<div class="card min-w-0 space-y-4">
+<h2 class="text-xl font-bold">1. Choose and inspect an image</h2>
+<label class="block text-sm font-semibold" for="picker-file">Image file</label>
+<input id="picker-file" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" aria-describedby="picker-limits" class="w-full min-w-0 rounded-lg border border-line p-3 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-mint file:px-3 file:py-2 file:font-semibold file:text-accent-dark"/>
+<p id="picker-limits" class="text-xs text-muted">Still JPG, PNG or WebP; up to 20 MB, 8,192 px per side and 24 megapixels. Animated images are not supported.</p>
+<p id="picker-file-info" class="text-sm break-all" aria-live="polite"></p>
+<button id="picker-clear" type="button" class="min-h-11 rounded-lg border border-line px-3 py-2 text-sm font-semibold text-accent-dark disabled:opacity-50" disabled>Clear image</button>
+<fieldset id="picker-zoom-settings" disabled class="disabled:opacity-50">
+<legend class="text-sm font-semibold">Preview zoom (relative to fit)</legend>
+<div class="flex items-center gap-3"><input id="picker-zoom" type="range" min="100" max="400" step="25" value="100" aria-label="Preview zoom percentage" class="w-full min-h-11 accent-accent"/><output id="picker-zoom-value" for="picker-zoom" class="text-sm font-semibold w-16 text-right">100%</output><button id="picker-fit" type="button" class="min-h-11 rounded-lg border border-line px-3 text-sm font-semibold">Fit</button></div>
+</fieldset>
+<p id="picker-instructions" class="text-sm text-muted">Tap or click a point to sample its original pixel. When the image has keyboard focus, use arrow keys to move one pixel, or Shift + arrow keys to move ten pixels. Scroll within an enlarged preview to reach other areas.</p>
+<div id="picker-viewport" class="min-h-44 rounded-lg border border-line checker overflow-auto p-2" aria-label="Scrollable image preview">
+<p id="picker-empty" class="text-sm text-muted text-center py-16">Choose an image to begin</p><div id="picker-stage" hidden><canvas id="picker-canvas" width="0" height="0" tabindex="0" aria-label="Image for pixel sampling" aria-describedby="picker-instructions" role="img">Image color sampling requires a browser canvas.</canvas><div id="picker-marker" hidden aria-hidden="true"></div></div>
+</div>
+<p id="picker-status" role="status" aria-live="polite" class="text-sm text-muted break-words"></p><p id="picker-error" role="alert" class="text-sm font-semibold text-red-800 break-words"></p>
+</div>
+<div class="card min-w-0 space-y-4"><h2 class="text-xl font-bold">2. Selected pixel and color codes</h2>
+<fieldset id="picker-coordinates" disabled class="disabled:opacity-50"><legend class="text-sm font-semibold mb-2">Coordinates (zero-based)</legend><div class="grid grid-cols-2 gap-3"><label class="text-sm font-semibold min-w-0">X (column)<input id="picker-x" type="number" min="0" step="1" inputmode="numeric" class="mt-1 w-full min-h-11 rounded-lg border border-line p-3 block font-normal"/></label><label class="text-sm font-semibold min-w-0">Y (row)<input id="picker-y" type="number" min="0" step="1" inputmode="numeric" class="mt-1 w-full min-h-11 rounded-lg border border-line p-3 block font-normal"/></label></div><p id="picker-coordinate-limits" class="text-xs text-muted mt-2">X and Y start at zero in the top-left corner.</p></fieldset>
+<div id="picker-swatch-bg" class="checker border border-line rounded-xl overflow-hidden min-h-20"><div id="picker-swatch" class="min-h-20 flex items-center justify-center" aria-hidden="true"></div></div>
+<p id="picker-pixel-label" class="text-sm font-semibold" aria-live="polite">Choose a pixel to see its color.</p>
+<fieldset id="picker-codes" disabled class="space-y-3 disabled:opacity-50">
+<legend class="sr-only">Color codes</legend>
+{[{id:'hex',label:'HEX (RGB)'},{id:'rgb',label:'RGB'},{id:'hex-alpha',label:'HEX with alpha'},{id:'rgba',label:'RGBA'}].map(v=><div><label for={'picker-'+v.id} class="text-sm font-semibold">{v.label}</label><div class="flex gap-2 mt-1"><input id={'picker-'+v.id} readonly spellcheck="false" class="w-full min-w-0 min-h-11 rounded-lg border border-line p-3 text-sm font-mono" placeholder="—"/><button type="button" class="min-h-11 rounded-lg border border-line px-3 text-sm text-accent-dark font-semibold" data-copy={v.id} aria-label={'Copy '+v.label}>Copy</button></div></div>)}
+</fieldset>
+<p id="picker-alpha" class="text-sm text-muted" aria-live="polite">Alpha: —</p><p id="picker-alpha-note" class="text-xs text-muted">HEX and RGB omit transparency. Use RGBA or eight-digit HEX to retain the sampled alpha channel.</p>
+<p id="picker-copy-status" role="status" aria-live="polite" class="text-sm text-muted break-words"></p>
+</div></section>
+<article class="prose-local mt-12">
+<h2>How to pick a color from an image</h2><ol class="list-decimal pl-6 space-y-2"><li>Choose a supported still image from your device.</li><li>Click or tap a pixel in the preview. Zoom or enter the X and Y position if the area is small.</li><li>Compare the selected color swatch, HEX and RGB values, and alpha. Copy the format suitable for your design or stylesheet.</li></ol>
+<h2>Example: match a design color</h2><p>If a solid color patch has red 18, green 104 and blue 94, the picker displays <code>#12685E</code> and <code>rgb(18, 104, 94)</code>. An opaque pixel has alpha 255 (100%). The eight-digit HEX code is <code>#12685EFF</code>. Use a pixel well inside the solid area: an antialiased edge or JPEG compression may produce a nearby color instead.</p>
+<h2>How coordinates and zoom work</h2><p>The top-left decoded pixel has coordinates X=0 and Y=0. In a 640 × 480 image, the bottom-right pixel is X=639 and Y=479. Zoom changes the preview, not the image data. The picker reads one decoded pixel rather than averaging the colors displayed by a scaled preview. EXIF orientation and browser color management can affect decoded positions and sRGB values, so the result is not a raw file color-profile inspection.</p>
+<h2>Transparent pixels and alpha</h2><p>PNG and WebP can contain transparent and partially transparent pixels. A checkerboard only helps you see those areas; it is never sampled instead of the image. Alpha ranges from 0 (fully transparent) to 255 (opaque). For a fully transparent pixel, the underlying RGB channels may be discarded or changed during browser decoding, so its RGB alone is not a meaningful visible color. Eight-digit HEX records the full 8-bit alpha value; CSS RGBA shows a rounded opacity.</p>
+<h2>Frequently asked questions</h2>
+<h3>Can I pick a color from a screenshot?</h3><p>Yes, select a screenshot saved in JPG, PNG or WebP. A PNG screenshot often preserves solid UI colors better than JPEG, which may introduce slight color differences around edges.</p>
+<h3>Does it produce a whole color palette?</h3><p>No. It samples one pixel at a time. Select another position to inspect a different color; copy any needed code before moving to the next point.</p>
+<h3>Does zoom change a sampled HEX code?</h3><p>No. Zoom changes only the preview scale. Sampling the same X and Y pixel should give the same color code.</p>
+<h3>What if the copy button is blocked?</h3><p>You can still select the read-only code field and copy it using your browser or keyboard. No clipboard permission is needed to view the code.</p>
+<h3>Is my image uploaded?</h3><p>No. Decoding and sampling happen on your device; no selected image is sent to a server.</p>
+<p>Need to trim or resize your graphic? Use <a href="/tools/image-tools/crop-image/">Crop Image</a> or <a href="/tools/image-tools/resize-image/">Resize Image</a>. Explore the <a href="/tools/image-tools/">full image tool collection</a>.</p>
+</article>
+</div></BaseLayout>
+<script>import '../../../lib/color-picker-controller.ts';</script>
+<style>
+[hidden]{display:none!important}
+.checker{background-color:#fff;background-image:conic-gradient(#e5ece9 25%,#fff 0 50%,#e5ece9 0 75%,#fff 0);background-size:18px 18px}
+#picker-viewport{max-height:70vh;}
+#picker-stage{position:relative;width:max-content;margin-inline:auto;line-height:0;}
+#picker-canvas{display:block;max-width:none;image-rendering:pixelated;cursor:crosshair;border:0;padding:0;}
+#picker-marker{position:absolute;width:18px;height:18px;border:2px solid white;box-shadow:0 0 0 2px #102c32;border-radius:100%;transform:translate(-50%,-50%);pointer-events:none;}
+#picker-swatch{background:transparent;}
+</style>

@@ -1,0 +1,19 @@
+---
+import ImageOrientation from '../../../components/ImageOrientation.astro';
+---
+<ImageOrientation kind="rotate" title="Rotate Image - Turn Photos 90° or 180°" heading="Rotate Image" description="Rotate a JPG, PNG or WebP photo 90 degrees right, left or 180 degrees in your browser. Preview its new orientation and download the rotated copy." intro="Fix a sideways or upside-down picture with a quarter-turn or half-turn. Rotate a JPG, PNG or WebP photo, compare the new dimensions and save a fresh copy without uploading it.">
+  <h2>How to rotate a photo</h2>
+  <ol class="list-decimal pl-6 space-y-2"><li>Select your JPG, PNG or WebP image.</li><li>Choose 90° clockwise, 90° counterclockwise or 180°.</li><li>For JPG or WebP, choose the encoding quality.</li><li>Rotate the image and compare the two previews before downloading.</li></ol>
+  <h2>Which direction fixes a sideways image?</h2>
+  <p>If the top of a scanned document is on the left, turn it 90 degrees clockwise. If the top of the document is on the right instead, turn it counterclockwise. Use 180 degrees for an upside-down photo. All three options turn the image without cropping, padding or rescaling it.</p>
+  <h2>How image dimensions change when you rotate</h2>
+  <p>A 1,200 × 800 px landscape photo becomes 800 × 1,200 px after either 90-degree rotation. Turning it 180 degrees leaves it at 1,200 × 800 px. The tool uses exact quarter-turn geometry, not interpolation between angles; JPG and WebP are still re-encoded and may lose some detail.</p>
+  <p>In a local browser test, an 80 x 60 transparent PNG rotated 90 degrees produced a 60 x 80 PNG. The downloaded pixels matched the expected positions and retained transparent areas.</p><h2>Camera orientation and exported files</h2>
+  <p>Some phone photos store pixels sideways along with an orientation instruction. The browser applies that instruction before the additional rotation you choose. Check the original preview to decide which way to turn it. The exported image stores the newly oriented pixels, so you do not have to rely on the original orientation tag.</p>
+  <h2>Frequently asked questions</h2>
+  <h3>Can I rotate a picture by 45 degrees?</h3><p>No. This tool turns images in exact 90-degree increments. Arbitrary angles need extra canvas space or cropping and are not supported here.</p>
+  <h3>Will a PNG keep its transparent areas?</h3><p>Yes. The transparent areas move with the picture; the tool does not fill them with a solid background. WebP also supports alpha transparency.</p>
+  <h3>Does rotating change image quality?</h3><p>Pixel dimensions are preserved apart from swapping the width and height. PNG encoding is lossless, though browser rendering can normalize color data. JPEG and WebP are encoded again, so their file sizes and decoded detail may change.</p>
+  <h3>What if I want to reverse left and right instead?</h3><p>Use the <a href="/tools/image-tools/flip-image/">Flip Image</a> tool to reflect the image. Rotating turns all sides; mirroring reverses one axis.</p>
+</ImageOrientation>
+

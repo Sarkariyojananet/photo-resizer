@@ -56,7 +56,11 @@ export function optimizeGif(input, {stripComments=false, onProgress=()=>{}}={}) 
   const subblocks=(collect=false)=>{const chunks=[];let size=0;for(;;){const n=byte();if(!n)break;const block=read(n);if(collect){chunks.push(block);size+=n;}}if(!collect)return;const a=new Uint8Array(size);let at=0;for(const c of chunks){a.set(c,at);at+=c.length;}return a;};
   while(p<u.length){
     const start=p,marker=byte();
-    if(marker===0x3b){if(p!==u.length)fail('GIF has data after its trailer.');parts.push(u.subarray(start,p));terminated=true;break;}
+    if(marker===0x3b){
+      if(p!==u.length){for(let z=p;z<u.length;z++)if(u[z]!==0)fail('GIF has data after its trailer.');parts.push(u.subarray(start,u.length));p=u.length;}
+      else parts.push(u.subarray(start,p));
+      terminated=true;break;
+    }
     if(marker===0x21){
       const label=byte();
       if(label===0xf9){
@@ -78,7 +82,7 @@ export function optimizeGif(input, {stripComments=false, onProgress=()=>{}}={}) 
     if(control?.transparent!==null&&control?.transparent!==undefined&&control.transparent>=palette)fail();
     const prefixEnd=p,min=byte(),encoded=subblocks(true),indices=decodeLzw(encoded,min,w*h,palette);
     let max=0;for(const index of indices)if(index>max)max=index;
-    const smallerMin=Math.max(2,Math.ceil(Math.log2(max+1))),newData=packedData(encodeLzw(indices,smallerMin),smallerMin);
+    const safeMin=Math.max(2,Math.ceil(Math.log2(palette)),Math.ceil(Math.log2(max+1))),newData=packedData(encodeLzw(indices,safeMin),safeMin);
     parts.push(u.subarray(start,prefixEnd));
     if(newData.length<p-prefixEnd){
       parts.push(newData);optimizedFrames++;

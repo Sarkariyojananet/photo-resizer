@@ -1,9 +1,9 @@
 ---
-import Icon from './Icon.astro';
+import Icon from './Icon.astro'; import ThemePicker from './ThemePicker.astro';
 const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : Astro.url.pathname + '/';
 const categories = [
  { label:'Image tools', href:'/tools/image-tools/', icon:'image' },
- { label:'Convert', href:'/tools/convert/', icon:'convert' },
+ { label:'Image Convert', href:'/tools/convert/', icon:'convert' },
  { label:'PDF tools', href:'/tools/pdf-tools/', icon:'pdf' },
  { label:'Photo presets', href:'/tools/photo-presets/', icon:'id' },
 ];
@@ -25,7 +25,7 @@ const active=(href:string)=>path.startsWith(href);
       {categories.map(item=><a class:list={['nav-link',active(item.href)&&'active-link']} href={item.href} aria-current={exact(item.href)?'page':undefined}><span class="nav-icon"><Icon name={item.icon}/></span>{item.label}</a>)}
     </nav>
     <div class="desktop-actions"><a class:list={['guide-link',active('/guides/')&&'active-link']} href="/guides/" aria-current={exact('/guides/')?'page':undefined}>Guides</a><a class="all-tools" href="/#categories">All tools <span aria-hidden="true">↗</span></a></div>
-    <details class="mobile-menu">
+    <ThemePicker/><details class="mobile-menu">
       <summary><span class="menu-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span><span>Menu</span></summary>
       <nav aria-label="Mobile navigation" class="mobile-panel">
         <span class="mobile-label">Tool categories</span>
@@ -52,8 +52,8 @@ const active=(href:string)=>path.startsWith(href);
 .quick-nav{display:flex;align-items:center;gap:6px;flex:1;min-width:0}.quick-link{display:inline-flex;align-items:center;padding:8px 11px;border-radius:8px;font-size:.78rem;font-weight:650;min-height:38px;color:#375d54;white-space:nowrap}.quick-link:hover,.quick-active{color:#0e5249;background:white;box-shadow:inset 0 0 0 1px #c9ded1}
 .about-link{color:#53676b;font-weight:650;font-size:.79rem;padding:8px 5px}.about-link:hover{text-decoration:underline}
 @media(max-width:1080px){.main-row{gap:10px}.nav-link{padding:9px 7px}.nav-icon :global(svg){width:15px;height:15px}.desktop-nav .beta{display:none}.brand-copy small{display:none}.brand-copy strong{font-size:1.05rem}}
-@media(max-width:930px){.main-row{min-height:72px;justify-content:space-between;padding-block:12px;flex-wrap:wrap}.desktop-nav,.desktop-actions{display:none}.brand-copy small{display:block}.mobile-menu{display:block}.mobile-menu summary{cursor:pointer;display:flex;gap:7px;align-items:center;border:1px solid #d5e0d9;background:#fff;border-radius:10px;min-height:44px;list-style:none;padding:9px 13px;color:#0e5249;font-size:.9rem;font-weight:700}.mobile-menu summary::-webkit-details-marker{display:none}.mobile-menu[open] summary{background:#dff4e9}.mobile-panel{position:absolute;top:calc(100% - 2px);right:0;width:min(360px,100%);max-height:calc(100vh - 90px);overflow:auto;border:1px solid #d2e1d8;border-radius:14px;margin-top:6px;padding:12px;background:#fff;box-shadow:0 12px 30px #102c321b;z-index:30}.mobile-label{display:block;color:#53676b;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:6px 12px}.mobile-link{min-height:44px;display:flex;align-items:center;gap:9px;padding:10px 12px;font-weight:650;color:#385352;border-radius:8px;font-size:.9rem}.mobile-arrow{margin-left:auto}.mobile-extra{border-top:1px solid #d9e2df;margin-top:9px;padding-top:8px}.mobile-extra .mobile-link{justify-content:space-between}.mobile-extra .all-tools{display:flex;margin-top:7px}.quick-row{gap:7px}.quick-link{padding:8px 9px}.quick-nav{gap:3px}.quick-label{font-size:.72rem}.about-link{display:none}}
-@media(max-width:600px){.main-row{min-height:65px;padding-block:11px}.brand-mark{width:39px;height:39px}.brand-copy strong{font-size:1.03rem}.brand-copy small{font-size:.62rem}.quick-row{gap:6px;min-height:48px}.quick-label{display:none}.quick-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.quick-link{justify-content:center;white-space:normal;line-height:1.2;min-height:40px;background:#fff;border:1px solid #d5e0d9;font-size:.79rem}.quick-active{background:#dff4e9}.mobile-panel{right:0;left:0;width:100%}}
+@media(max-width:1000px){.main-row{min-height:72px;justify-content:space-between;padding-block:12px;flex-wrap:wrap}.desktop-nav,.desktop-actions{display:none}.brand-copy small{display:block}.mobile-menu{display:block}.mobile-menu summary{cursor:pointer;display:flex;gap:7px;align-items:center;border:1px solid #d5e0d9;background:#fff;border-radius:10px;min-height:44px;list-style:none;padding:9px 13px;color:#0e5249;font-size:.9rem;font-weight:700}.mobile-menu summary::-webkit-details-marker{display:none}.mobile-menu[open] summary{background:#dff4e9}.mobile-panel{position:absolute;top:calc(100% - 2px);right:0;width:min(360px,100%);max-height:calc(100vh - 90px);overflow:auto;border:1px solid #d2e1d8;border-radius:14px;margin-top:6px;padding:12px;background:#fff;box-shadow:0 12px 30px #102c321b;z-index:30}.mobile-label{display:block;color:#53676b;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:6px 12px}.mobile-link{min-height:44px;display:flex;align-items:center;gap:9px;padding:10px 12px;font-weight:650;color:#385352;border-radius:8px;font-size:.9rem}.mobile-arrow{margin-left:auto}.mobile-extra{border-top:1px solid #d9e2df;margin-top:9px;padding-top:8px}.mobile-extra .mobile-link{justify-content:space-between}.mobile-extra .all-tools{display:flex;margin-top:7px}.quick-row{gap:7px}.quick-link{padding:8px 9px}.quick-nav{gap:3px}.quick-label{font-size:.72rem}.about-link{display:none}}
+@media(max-width:350px){.mobile-menu summary>span:last-child{display:none}.mobile-menu summary{padding:9px}.main-row{gap:6px}}@media(max-width:600px){.main-row{min-height:65px;padding-block:11px}.brand-mark{width:39px;height:39px}.brand-copy strong{font-size:1.03rem}.brand-copy small{font-size:.62rem}.quick-row{gap:6px;min-height:48px}.quick-label{display:none}.quick-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.quick-link{justify-content:center;white-space:normal;line-height:1.2;min-height:40px;background:#fff;border:1px solid #d5e0d9;font-size:.79rem}.quick-active{background:#dff4e9}.mobile-panel{right:0;left:0;width:100%}}
 @media(prefers-reduced-motion:reduce){.site-header *{scroll-behavior:auto!important}}
 </style>
 <script>
@@ -63,6 +63,6 @@ const active=(href:string)=>path.startsWith(href);
     menu.addEventListener('keydown', (event) => { if (event.key === 'Escape' && menu.open) { menu.open = false; summary?.focus(); } });
     document.addEventListener('click', (event) => { if (menu.open && event.target instanceof Node && !menu.contains(event.target)) menu.open = false; });
     menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { menu.open = false; }));
-    const wide = window.matchMedia('(min-width: 931px)'); wide.addEventListener('change', (event) => {if(event.matches)menu.open=false;});
+    const wide = window.matchMedia('(min-width: 1001px)'); wide.addEventListener('change', (event) => {if(event.matches)menu.open=false;});
   }
 </script>

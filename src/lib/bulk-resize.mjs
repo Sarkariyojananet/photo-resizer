@@ -1,4 +1,4 @@
-import { LIMITS, scaledDimensions, validateDimensions } from './resize-image.mjs';
+import { LIMITS, scaledDimensions, validateDimensions, sanitizeBaseName } from './resize-image.mjs';
 
 // These bounds cover one batch, while LIMITS still controls each decoded image.
 export const BULK_LIMITS = Object.freeze({
@@ -52,10 +52,7 @@ export function resolveFormat(inputType, format) {
 // in both case-sensitive and case-insensitive extractors.
 export function reserveOutputName(original, type, used) {
   if (!Object.hasOwn(EXTENSIONS, type)) throw Error('Unknown output file format.');
-  const clean = String(original).normalize('NFC').replace(/\.[^.]*$/, '')
-    .replace(/[<>:"/\\|?*\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, '_')
-    .replace(/^[-. ]+|[. ]+$/g, '');
-  const base = Array.from(clean).slice(0, 80).map(char => char.length === 1 && char.charCodeAt(0) >= 0xd800 && char.charCodeAt(0) <= 0xdfff ? '_' : char).join('') || 'image';
+  const base = sanitizeBaseName(original, 80);
   let n = 1, name;
   do { name = base + '-resized' + (n === 1 ? '' : '-' + n) + '.' + EXTENSIONS[type]; n++; }
   while (used.has(name.toLocaleLowerCase('en-US')));

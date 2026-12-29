@@ -1,6 +1,6 @@
 # Image Tools category roadmap
 
-The six Resize & Enlarge pages, four Crop pages, four Compress pages and Background Remover are functional; four other Image Tools pages remain planned. All 19 routes stay noindex until separately approved and genuinely functional. Implement only one tool at a time after owner directs the next tool. Do not create extra tools, alternate variants or categories without approval.
+The six Resize & Enlarge pages, six Crop, Rotate & Flip pages, four Compress pages, Background Remover, Color Picker and Collage Maker are functional. All 19 routes stay noindex until separately approved and genuinely functional. Implement only one tool at a time after owner directs the next tool. Do not create extra tools, alternate variants or categories without approval.
 
 Reference inventory: https://imageresizer.com/sitemap.xml and seven child sitemaps (30,795 URL entries / 30,192 unique paths as observed by parent, including 14,400 English meme edit routes). Use navigation and meaningful tools only: no meme tools or generated meme templates, tracking/session/download routes, translations or duplicate aliases. Collage reference points outside ImageResizer to PhotoJoiner; no dependency on or copying from it. All local copy and layout are original.
 
@@ -10,11 +10,11 @@ Reference inventory: https://imageresizer.com/sitemap.xml and seven child sitema
 | /bulk-resize | /tools/image-tools/bulk-resize/ | available |
 | /image-compressor | /tools/image-tools/compress-image/ | available |
 | /crop-image | /tools/image-tools/crop-image/ | available |
-| /flip-image | /tools/image-tools/flip-image/ | planned |
-| /rotate-image | /tools/image-tools/rotate-image/ | planned |
+| /flip-image | /tools/image-tools/flip-image/ | available |
+| /rotate-image | /tools/image-tools/rotate-image/ | available |
 | /image-enlarger | /tools/image-tools/image-enlarger/ | available |
-| /color-picker | /tools/image-tools/color-picker/ | planned |
-| https://www.photojoiner.net/ | /tools/image-tools/collage-maker/ | planned |
+| /color-picker | /tools/image-tools/color-picker/ | available |
+| https://www.photojoiner.net/ | /tools/image-tools/collage-maker/ | available |
 | /resize-jpg | /tools/image-tools/resize-jpg/ | available |
 | /resize-png | /tools/image-tools/resize-png/ | available |
 | /resize-webp | /tools/image-tools/resize-webp/ | available |

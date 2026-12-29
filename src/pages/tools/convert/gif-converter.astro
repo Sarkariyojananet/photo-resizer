@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+---
+<BaseLayout title="GIF Converter - Convert JPG, PNG or WebP to GIF" description="Convert a still JPG, PNG or WebP image to a single-frame GIF. Preview the GIF palette and transparency, compare actual dimensions and bytes, and download locally.">
+<div class="container-shell py-10 md:py-14" id="still-gif-converter">
+<nav aria-label="Breadcrumb" class="text-sm text-muted"><a class="underline" href="/">Home</a> / <a class="underline" href="/tools/convert/">Image Convert</a> / GIF Converter</nav>
+<h1 class="text-4xl md:text-5xl font-bold tracking-tight mt-6">GIF Converter</h1>
+<p class="text-lg text-muted mt-3 max-w-3xl">Convert a still JPG, PNG or WebP image to a single-frame GIF. The converter keeps the decoded width and height, builds a GIF palette of up to 256 colors and processes the file in your browser. It does not create animation or accept animated images.</p>
+<section class="mt-8 grid lg:grid-cols-[.85fr_1.15fr] gap-5 items-start" aria-label="Still image to GIF converter">
+<div class="card min-w-0 space-y-4">
+<h2 class="text-xl font-bold">1. Choose an image</h2><label for="gc-file" class="text-sm font-semibold block">JPG, PNG or WebP image</label>
+<input id="gc-file" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" aria-describedby="gc-limits" class="w-full min-w-0 rounded-lg border border-line p-3 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-mint file:px-3 file:py-2 file:font-semibold file:text-accent-dark"/>
+<p id="gc-limits" class="text-xs text-muted">Still images only. Maximum input 20 MB; decoded width and height up to 4,096 px per side and 4 megapixels.</p><p id="gc-file-info" class="text-sm break-all" aria-live="polite"></p>
+<button type="button" id="gc-clear" class="min-h-11 rounded-lg border border-line px-3 py-2 font-semibold text-accent-dark text-sm disabled:opacity-50" disabled>Clear image</button>
+<h2 class="text-xl font-bold">2. Convert to GIF</h2>
+<p class="text-sm font-semibold">Output: GIF89a · single frame · same dimensions</p>
+<p class="text-sm text-muted">GIF supports up to 256 palette entries and binary transparency. Pixels with alpha below 128 (out of 255) become transparent; other pixels become opaque. If the image is transparent, one palette entry is reserved for transparency. Photos may lose color detail.</p>
+<button id="gc-run" type="button" class="button w-full justify-center min-h-11 disabled:opacity-50" disabled>Convert to GIF</button>
+<button id="gc-cancel" type="button" class="min-h-11 w-full rounded-lg border border-line px-3 py-2 text-accent-dark font-semibold disabled:opacity-50" disabled>Cancel conversion</button>
+<p id="gc-status" role="status" aria-live="polite" class="text-sm text-muted break-words"></p><p id="gc-error" role="alert" class="text-sm text-red-800 font-semibold break-words"></p>
+</div>
+<div class="card min-w-0"><h2 class="text-xl font-bold">3. Compare and download</h2><div class="grid sm:grid-cols-2 gap-3 mt-4"><figure class="min-w-0"><figcaption class="text-sm font-semibold mb-2">Original</figcaption><div class="checker min-h-48 rounded-lg border border-line grid place-items-center overflow-hidden p-2"><img id="gc-original" alt="Original image preview" hidden class="block max-h-64 max-w-full object-contain"/><span id="gc-original-empty" class="text-sm text-muted text-center">Choose an image</span></div><p id="gc-original-stats" class="text-xs text-muted mt-2 break-words"></p></figure><figure class="min-w-0"><figcaption class="text-sm font-semibold mb-2">GIF result</figcaption><div class="checker min-h-48 rounded-lg border border-line grid place-items-center overflow-hidden p-2"><img id="gc-result" alt="Converted single-frame GIF preview" hidden class="block max-h-64 max-w-full object-contain"/><span id="gc-result-empty" class="text-sm text-muted text-center">Convert to preview</span></div><p id="gc-result-stats" class="text-xs text-muted mt-2 break-words"></p></figure></div><p id="gc-notes" class="text-sm mt-4 break-words" aria-live="polite"></p><button id="gc-download" type="button" class="button w-full justify-center min-h-11 mt-5 disabled:opacity-50" disabled>Download GIF</button><p class="text-xs text-muted mt-3">Check the colors and transparent edges on the result. This is a new GIF file; source metadata is not copied and your original remains unchanged.</p></div>
+</section>
+<article class="prose-local mt-12">
+<h2>How to convert an image to GIF</h2><ol class="list-decimal pl-6 space-y-2"><li>Select a still JPG, PNG or WebP image.</li><li>Select Convert to GIF. The browser creates a color palette and encodes one GIF frame.</li><li>Compare the preview, dimensions, palette and actual file size. Download the GIF when you are satisfied with the result.</li></ol>
+<h2>Example: convert a small graphic</h2><p>A 320 × 160 pixel icon containing four opaque colors can fit those colors in a GIF palette. The output stays 320 × 160 pixels and contains one frame. If parts of the icon are partially transparent, GIF cannot store that gradual opacity: the converter uses an alpha threshold to choose whether each pixel becomes transparent or opaque.</p>
+<h2>When GIF is useful and when to keep PNG or WebP</h2><p>GIF is a practical choice when an older application or a specific upload form requires GIF. It stores a palette rather than millions of independent RGB colors. Flat graphics can convert well, but photographs and gradients often show visible color bands. For transparent illustrations with smooth edges, PNG or WebP can preserve partial transparency. A GIF can also be larger than the original compressed image; conversion does not guarantee a smaller file.</p>
+<h2>Does the GIF converter make an animation?</h2><p>No. This converter produces one genuine GIF89a image frame. It rejects animated PNG, animated WebP and existing GIF input instead of extracting only the first frame. If you already have an animated GIF and want to reduce its size without changing its animation, use <a href="/tools/image-tools/gif-compressor/">GIF Compressor</a>.</p>
+<h2>Frequently asked questions</h2>
+<h3>Will conversion reduce the width or height?</h3><p>No. The decoded dimensions are preserved. If you need a smaller canvas, use <a href="/tools/image-tools/resize-image/">Resize Image</a> first. Camera EXIF orientation may affect decoded dimensions.</p>
+<h3>Can GIF preserve a transparent background?</h3><p>Yes, but GIF supports only transparent or opaque pixels. The converter makes alpha values 0–127 transparent and 128–255 opaque. Smooth translucent shadows can become hard edges.</p>
+<h3>What happens if the picture contains more than 256 colors?</h3><p>The converter groups nearby source colors in a bounded color palette. Transparency, when present, uses one of the palette entries. The result may look different from the input, especially in a photo.</p>
+<h3>Is the image uploaded?</h3><p>No. The image is decoded in your browser and encoded in a local worker. Source metadata is not copied to the new GIF.</p>
+<p><a href="/tools/convert/">Explore other conversion tools</a> or <a href="/tools/image-tools/">image editing tools</a>.</p>
+</article></div></BaseLayout>
+<script>import '../../../lib/gif-converter-controller.ts';</script>
+<style>[hidden]{display:none!important}.checker{background-color:#fff;background-image:conic-gradient(#e5ece9 25%,#fff 0 50%,#e5ece9 0 75%,#fff 0);background-size:18px 18px}</style>
+

@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Photo Collage Maker - Combine 2 or 4 Images" description="Make a photo collage online with two or four JPG, PNG or WebP photos. Choose a layout, fit or crop, spacing and background, then download your collage locally.">
+<div class="container-shell py-10 md:py-14">
+<nav aria-label="Breadcrumb" class="text-sm text-muted"><a class="underline" href="/">Home</a> / <a class="underline" href="/tools/image-tools/">Image tools</a> / Photo collage maker</nav>
+<h1 class="text-4xl md:text-5xl font-bold tracking-tight mt-6">Photo Collage Maker</h1>
+<p class="text-lg text-muted mt-3 max-w-3xl">Combine two photos side by side or stacked, or arrange four photos in a square grid. Choose how each picture fits, set spacing and background, and download a single image. Your selected photos are processed on your device.</p>
+<section aria-label="Photo collage maker" class="mt-8 grid lg:grid-cols-[.85fr_1.15fr] gap-5 items-start">
+<div class="card min-w-0 space-y-5">
+<div><h2 class="text-xl font-bold">1. Select photos</h2>
+<label for="cm-file" class="mt-3 block text-sm font-semibold">Choose two or four JPG, PNG or WebP files</label>
+<input id="cm-file" type="file" multiple accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" class="mt-2 min-w-0 w-full rounded-lg border border-line p-3 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-mint file:px-3 file:py-2 file:font-semibold file:text-accent-dark" aria-describedby="cm-limits"/>
+<p id="cm-limits" class="text-sm mt-2 text-muted">Still images only. Up to 4 files, 12 MB each and 32 MB total; 4,096 px per side, 8 megapixels each and 16 megapixels total. A new file selection replaces your current photos.</p>
+<button id="cm-clear" type="button" class="min-h-11 mt-3 rounded-lg border border-line px-3 py-2 text-sm font-semibold text-accent-dark disabled:opacity-50" disabled>Clear photos</button>
+<p id="cm-count" class="mt-2 text-sm text-muted" aria-live="polite">No photos selected.</p>
+<ol id="cm-list" class="space-y-2 mt-3" aria-label="Photo order"></ol>
+</div>
+<fieldset id="cm-settings" class="space-y-4 disabled:opacity-60" disabled>
+<legend class="text-xl font-bold">2. Arrange and style</legend>
+<label class="block text-sm font-semibold">Layout<select id="cm-layout" class="mt-1 w-full min-h-11 rounded-lg border border-line p-3 font-normal"><option value="2">Two columns</option><option value="1">One column (two photos)</option></select></label>
+<p class="text-sm text-muted">Four photos use two rows and two columns. The photo list determines reading order, from left to right and top to bottom.</p>
+<div class="grid grid-cols-2 gap-3"><label class="text-sm font-semibold min-w-0">Width (px)<input id="cm-width" type="number" value="1200" min="2" max="4096" step="1" inputmode="numeric" class="mt-1 min-w-0 w-full min-h-11 rounded-lg border border-line p-3 font-normal"/></label><label class="text-sm font-semibold min-w-0">Height (px)<input id="cm-height" type="number" value="800" min="2" max="4096" step="1" inputmode="numeric" class="mt-1 w-full min-w-0 min-h-11 rounded-lg border border-line p-3 font-normal"/></label></div>
+<label class="block text-sm font-semibold">Gap between photos (px)<input id="cm-gap" type="number" value="12" min="0" max="100" step="1" inputmode="numeric" class="mt-1 min-h-11 w-full rounded-lg border border-line p-3 font-normal"/></label>
+<label class="block text-sm font-semibold">Photo fit<select id="cm-fit" class="mt-1 w-full min-h-11 rounded-lg border border-line p-3 font-normal"><option value="contain">Fit entire photo (may leave space)</option><option value="cover">Fill each cell (center crop)</option></select></label>
+<p class="text-sm text-muted">Neither mode stretches your photos. Fill mode may trim the edges; inspect the result before downloading.</p>
+<label class="block text-sm font-semibold">Background color<input id="cm-background" type="color" value="#ffffff" class="mt-1 w-full min-h-11 rounded-lg border border-line p-1"/></label>
+<label class="flex items-center gap-2 min-h-11 text-sm"><input id="cm-transparent" type="checkbox"/> Transparent background (PNG/WebP only)</label>
+<label class="block text-sm font-semibold">Download format<select id="cm-format" class="mt-1 w-full min-h-11 rounded-lg border border-line p-3 font-normal"><option value="image/png">PNG</option><option value="image/jpeg">JPG</option><option value="image/webp">WebP</option></select></label>
+<div id="cm-quality-row" hidden><label for="cm-quality" class="flex justify-between text-sm font-semibold">JPG / WebP quality <output id="cm-quality-value">95%</output></label><input id="cm-quality" type="range" min="10" max="100" value="95" class="w-full min-h-11 accent-accent"/></div>
+<p class="text-xs text-muted">Output: up to 4,096 px per side, 12 megapixels and 20 MB. JPG uses the chosen solid background color.</p>
+<button id="cm-run" type="button" class="button min-h-11 w-full justify-center disabled:opacity-50" disabled>Create collage</button>
+</fieldset>
+<button id="cm-cancel" type="button" class="min-h-11 w-full rounded-lg border border-line px-3 py-2 text-sm font-semibold text-accent-dark disabled:opacity-50" disabled>Cancel current task</button>
+<p id="cm-status" role="status" aria-live="polite" class="text-sm text-muted break-words">Choose two or four photos.</p><p id="cm-error" role="alert" class="text-sm text-red-800 font-semibold break-words"></p>
+</div>
+<div class="card min-w-0"><h2 class="text-xl font-bold">3. Preview and download</h2><p class="text-sm text-muted mt-2">Review the actual encoded collage. Change the layout, fit, spacing or photo order to create a different result.</p>
+<div class="checker mt-4 min-h-56 rounded-xl border border-line grid place-items-center overflow-hidden p-3"><img id="cm-preview" class="max-h-[550px] max-w-full object-contain block" alt="Generated photo collage preview" hidden/><p id="cm-empty" class="text-sm text-muted text-center">Create a collage to preview your photos here.</p></div>
+<p id="cm-stats" class="mt-4 font-semibold text-sm break-words" aria-live="polite"></p><button type="button" id="cm-download" class="button min-h-11 mt-5 w-full justify-center disabled:opacity-50" disabled>Download collage</button>
+<p class="text-xs text-muted mt-3">The preview checkerboard indicates transparent areas. The downloaded file is newly encoded and does not retain source photo metadata.</p>
+</div>
+</section>
+<article class="prose-local mt-12">
+<h2>How to make a photo collage online</h2><ol class="list-decimal pl-6 space-y-2"><li>Choose two or four photos. Use the Move earlier and Move later buttons to control their order.</li><li>Select a two-column or vertical arrangement for two photos. Four photos use a two-by-two grid.</li><li>Set the output size, the gap, the fit mode and the background color or transparency.</li><li>Create your collage, check the preview and download a single PNG, JPG or WebP file.</li></ol>
+<h2>Fit your photos or fill the entire cell?</h2><p>Use Fit entire photo for family pictures, documents or portraits where cutting off the edges would matter. The full picture stays visible, which can leave empty space if its proportions differ from the cell. Fill each cell uses a centered crop. This makes a neat grid with less empty space but may trim faces or other details near the edges. For precise framing, prepare the source photos with the <a href="/tools/image-tools/crop-image/">Image Cropper</a> first.</p>
+<h2>Example: two pictures side by side</h2><p>For a 1,200 × 800 px canvas with two columns and a 20 px gap, the remaining width is 1,180 px. Each cell measures 590 × 800 px. The gap is filled with your chosen background color, or left transparent if you choose PNG or WebP transparency. Reordering the photos changes which picture appears on the left.</p>
+<h2>Common questions</h2>
+<h3>Can I make a collage with three photos?</h3><p>Not with this tool. It supports exactly two or four photos so every cell is used. If you select more than four, the tool asks you to choose fewer files.</p>
+<h3>Does the collage stretch my images?</h3><p>No. Fit mode shows the entire photo with its original proportions, while Fill mode crops the center to fit the cell. The photo may be scaled up or down to match the canvas, but its shape is preserved.</p>
+<h3>What format should I download?</h3><p>PNG is a lossless choice and supports transparent space between photos. JPG is widely compatible for photographs but replaces transparent areas with the background color. WebP also supports transparency; the browser re-encodes it using the chosen quality setting.</p>
+<h3>Can I change the layout after making the collage?</h3><p>Yes. Alter the dimensions, fit, gap, order or background and create the collage again. Previous results are cleared when settings change, so you will not accidentally download an older version.</p>
+<h3>Are my photos uploaded?</h3><p>No. File reading, preview generation and collage encoding happen in the browser. Your source photos remain unchanged on your device.</p><p>Explore the <a href="/tools/image-tools/">other image tools</a> for cropping, rotating, resizing or compressing your images.</p>
+</article></div>
+</BaseLayout>
+<script>import '../../../lib/collage-maker-controller.ts';</script>
+<style>[hidden]{display:none!important}.checker{background-color:#fff;background-image:conic-gradient(#e5ece9 25%,#fff 0 50%,#e5ece9 0 75%,#fff 0);background-size:18px 18px}</style>
+

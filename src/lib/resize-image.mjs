@@ -22,4 +22,42 @@ export function inspectImage(buffer){
  }else throw Error('Choose a JPG, PNG or WebP image. GIF, SVG, HEIC and other formats are not supported.');
  if(!width||!height)bad();validateDimensions(width,height);return {width,height,type};
 }
-export function outputName(name,type){const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[type];return (name.replace(/\.[^.]*$/,'').replace(/[<>:"/\\|?*\u0000-\u001f]/g,'_').slice(0,100)||'image')+'-resized.'+ext;}
+export function hasJpegEoi(buffer){
+ const u=buffer instanceof Uint8Array?buffer:new Uint8Array(buffer);
+ if(u.length<4||u[0]!==255||u[1]!==216)return false;
+ const d=new DataView(u.buffer,u.byteOffset,u.byteLength);
+ for(let p=2;p<u.length;){
+  if(u[p++]!==255)return false;
+  while(p<u.length&&u[p]===255)p++;
+  if(p>=u.length)return false;
+  const marker=u[p++];
+  if(marker===217)return true;
+  if(marker===1||(marker>=208&&marker<=215))continue;
+  if(marker===216||marker===0)return false;
+  if(p+2>u.length)return false;
+  const size=d.getUint16(p);
+  if(size<2||p+size>u.length)return false;
+  p+=size;
+  if(marker===218){
+   while(p<u.length){
+    if(u[p++]!==255)continue;
+    while(p<u.length&&u[p]===255)p++;
+    if(p>=u.length)return false;
+    const next=u[p++];
+    if(next===0||(next>=208&&next<=215))continue;
+    if(next===217)return true;
+    p-=2;
+    break;
+   }
+   if(p>=u.length)return false;
+  }
+ }
+ return false;
+}
+export function sanitizeBaseName(original,maxLen=80){
+ const clean=String(original).normalize('NFC').replace(/\.[^.]*$/,'')
+  .replace(/[<>:"/\\|?*\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g,'_')
+  .replace(/^[-. ]+|[. ]+$/g,'');
+ return Array.from(clean).slice(0,maxLen).map(char=>char.length===1&&char.charCodeAt(0)>=0xd800&&char.charCodeAt(0)<=0xdfff?'_':char).join('')||'image';
+}
+export function outputName(name,type,suffix='resized'){const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[type];if(!ext)throw Error('Unknown output file format.');const safeSuffix=String(suffix).replace(/[^a-z0-9-]/gi,'')||'resized';return sanitizeBaseName(name,100)+'-'+safeSuffix+'.'+ext;}

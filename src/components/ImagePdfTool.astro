@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+const {variant,title,heading,description,intro}=Astro.props;
+const required=variant==='jpg'?'image/jpeg':variant==='png'?'image/png':'';
+const formats=variant==='jpg'?'JPG / JPEG':variant==='png'?'PNG':'JPG, PNG or WebP';
+const accept=variant==='jpg'?'image/jpeg,.jpg,.jpeg':variant==='png'?'image/png,.png':'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp';
+---
+<BaseLayout title={title} description={description}>
+<div class="container-shell py-10 md:py-14" id="image-pdf" data-variant={variant} data-required={required}>
+<nav aria-label="Breadcrumb" class="text-sm text-muted"><a class="underline" href="/">Home</a> / <a class="underline" href="/tools/pdf-tools/">PDF Tools</a> / {heading}</nav>
+<h1 class="text-4xl md:text-5xl font-bold tracking-tight mt-6">{heading}</h1><p class="text-lg text-muted mt-3 max-w-3xl">{intro}</p>
+<section class="mt-8 grid lg:grid-cols-[.85fr_1.15fr] gap-5 items-start" aria-label={heading}>
+<div class="card min-w-0 space-y-4">
+<h2 class="text-xl font-bold">1. Select images</h2><label for="ip-files" class="text-sm font-semibold block">Still {formats} files</label><input id="ip-files" type="file" multiple accept={accept} aria-describedby="ip-limits" class="w-full min-w-0 rounded-lg border border-line p-3 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-mint file:px-3 file:py-2 file:font-semibold file:text-accent-dark"/>
+<p id="ip-limits" class="text-xs text-muted">1–12 files; max 10 MB each, 40 MB total, 4,096 px per side and 8 megapixels per image (24 megapixels total). Animated images are rejected. PDF output max 50 MB.</p>
+<p id="ip-selection" class="text-sm break-words" aria-live="polite">No images selected.</p><button id="ip-clear" type="button" disabled class="min-h-11 rounded-lg border border-line px-3 text-sm text-accent-dark font-semibold disabled:opacity-50">Clear all images</button>
+<fieldset id="ip-settings" disabled class="space-y-4 disabled:opacity-50"><legend class="text-xl font-bold">2. PDF page settings</legend>
+<label for="ip-page-size" class="block text-sm font-semibold">Page size<select id="ip-page-size" class="block w-full min-h-11 border border-line rounded-lg p-3 mt-1 font-normal"><option value="a4">A4 (210 × 297 mm)</option><option value="letter">US Letter (8.5 × 11 in)</option><option value="match">Match each image (1 px = 1 PDF point)</option></select></label>
+<label for="ip-orientation" class="block text-sm font-semibold">Page orientation<select id="ip-orientation" class="block w-full min-h-11 rounded-lg border border-line p-3 mt-1 font-normal"><option value="auto">Auto per image</option><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
+<label for="ip-margin" class="block text-sm font-semibold">Margin on each side (mm)<input id="ip-margin" type="number" value="10" min="0" max="40" step="any" inputmode="decimal" class="block w-full min-h-11 rounded-lg border border-line p-3 mt-1 font-normal"/></label>
+<label for="ip-fit" class="block text-sm font-semibold">Fit image inside page<select id="ip-fit" class="block w-full min-h-11 rounded-lg border border-line p-3 mt-1 font-normal"><option value="contain">Fit entire image (no crop)</option><option value="cover">Fill page area (crop edges)</option></select></label>
+<label for="ip-bg" class="block text-sm font-semibold">Page background</label><div class="flex gap-3 items-center"><input id="ip-bg" type="color" value="#ffffff" class="min-h-11 w-16 rounded-lg border border-line"/><output id="ip-bg-value" for="ip-bg" class="text-sm font-mono">#FFFFFF</output></div><p class="text-xs text-muted">Page background shows through transparent image areas. White is the default; margins remain visible.</p>
+<p id="ip-setting-note" class="text-sm text-muted">Auto orientation uses landscape for wider images and portrait for square or tall images.</p>
+<button id="ip-run" type="button" class="button w-full min-h-11 justify-center disabled:opacity-50">Create PDF</button>
+</fieldset><button id="ip-cancel" type="button" disabled class="min-h-11 w-full rounded-lg border border-line px-3 text-accent-dark font-semibold disabled:opacity-50">Cancel processing</button>
+<p id="ip-status" role="status" aria-live="polite" class="text-sm text-muted break-words"></p><p id="ip-error" role="alert" class="text-sm text-red-800 font-semibold break-words"></p>
+</div>
+<div class="card min-w-0 space-y-4"><h2 class="text-xl font-bold">3. Arrange pages and download</h2><p class="text-sm text-muted">Each image becomes one PDF page, in the displayed order. Move an image up or down with the buttons or remove it before creating the file. The thumbnails show decoded images; the page dimensions below show the planned PDF sheet.</p>
+<p id="ip-empty" class="text-sm text-muted rounded-lg border border-line p-5 text-center">Choose one or more images.</p><ol id="ip-list" class="space-y-3" aria-label="PDF page order"></ol>
+<div id="ip-result" hidden class="rounded-lg border border-line p-4" aria-live="polite"><p id="ip-result-info" class="font-semibold text-accent-dark break-words"></p><p id="ip-result-sizes" class="text-xs text-muted mt-2 break-words"></p></div>
+<button id="ip-download" type="button" class="button w-full min-h-11 justify-center disabled:opacity-50" disabled>Download PDF</button>
+<a id="ip-preview" class="min-h-11 rounded-lg border border-line px-3 py-3 text-sm text-accent-dark font-semibold text-center block" hidden target="_blank" rel="noopener">Open generated PDF</a>
+<p class="text-xs text-muted">The PDF is created and checked locally, with one page per selected image. Original image files stay unchanged; the new PDF contains rendered image pages, not searchable text.</p>
+</div>
+</section>
+<article class="prose-local mt-12"><slot/><p>Explore the <a href="/tools/pdf-tools/">PDF Tools</a> collection or <a href="/tools/image-tools/">image editing tools</a>.</p></article>
+</div></BaseLayout>
+<script>import '../lib/image-pdf-controller.ts';</script>
+<style>[hidden]{display:none!important}</style>

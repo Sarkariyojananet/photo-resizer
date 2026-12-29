@@ -6,33 +6,386 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 <nav aria-label="Breadcrumb" class="text-sm text-muted"><a class="underline" href="/">Home</a> / <a class="underline" href="/tools/image-tools/">Image tools</a> / Compress image</nav>
 <section class="compression-hero mt-6" aria-labelledby="compression-heading"><div><p class="eyebrow">IMAGE TOOLS · COMPRESS</p><h1 id="compression-heading" class="text-4xl md:text-5xl font-bold tracking-tight mt-3">Image Compressor</h1><p class="text-lg text-muted mt-3 max-w-3xl leading-relaxed">Reduce image file size for an application form, website or email. Compress JPG, PNG or WebP by quality, or try a target of 20, 50, 100 or 200 KB. Compare the actual output before saving. Your photo stays in your browser.</p><div class="compress-tags"><span>Target size in KB</span><span>Quality control</span><span>Original stays intact</span></div></div><div class="size-graphic" aria-label="Illustrative file size comparison, not a guaranteed result"><div class="size-row"><span>Original file</span><span>180 KB</span></div><div class="size-bar"><i></i></div><div class="size-row"><span>Example output</span><span>90 KB</span></div><div class="size-bar half"><i></i></div><small>Illustration: 50% fewer bytes</small></div></section>
 <section class="mt-8 grid lg:grid-cols-[.85fr_1.15fr] gap-5 items-start" aria-label="Image compressor">
-<div class="card space-y-5"><div><h2 class="text-xl font-bold">1. Choose an image</h2><label for="compress-file" class="block text-sm font-semibold mt-3">Image file</label><input id="compress-file" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" aria-describedby="compress-limits" class="w-full mt-2 rounded-lg border border-line p-3 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-mint file:px-3 file:py-2 file:font-semibold file:text-accent-dark"/><p id="compress-limits" class="text-xs text-muted mt-2">Still images only; maximum 20 MB, 8,192 px per side and 24 megapixels.</p><p id="compress-file-info" class="text-sm break-all mt-2"></p></div>
+<div class="card space-y-5 min-w-0"><div><h2 class="text-xl font-bold">1. Choose an image</h2><label for="compress-file" class="block text-sm font-semibold mt-3">Image file</label><input id="compress-file" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" aria-describedby="compress-limits" class="w-full mt-2 rounded-lg border border-line p-3 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-mint file:px-3 file:py-2 file:font-semibold file:text-accent-dark"/><p id="compress-limits" class="text-xs text-muted mt-2">Still images only; maximum 20 MB, 8,192 px per side and 24 megapixels.</p><p id="compress-file-info" class="text-sm break-all mt-2" aria-live="polite"></p><button id="compress-clear" type="button" class="min-h-11 text-accent underline disabled:opacity-50" disabled>Clear image</button></div>
 <fieldset id="compress-settings" disabled class="space-y-4 disabled:opacity-60"><legend class="text-xl font-bold">2. Compression options</legend><div class="flex flex-wrap gap-4"><label class="flex items-center gap-2 min-h-11"><input type="radio" name="compress-mode" value="target" checked/> Target KB</label><label class="flex items-center gap-2 min-h-11"><input type="radio" name="compress-mode" value="quality"/> Quality only</label></div>
-<div id="target-controls"><label class="text-sm font-semibold block">Target size<select id="target" class="block mt-1 w-full min-h-11 rounded-lg border border-line p-3 font-normal"><option value="20">20 KB</option><option value="50">50 KB</option><option value="100" selected>100 KB</option><option value="200">200 KB</option><option value="custom">Custom target</option></select></label><label id="custom-control" hidden class="text-sm font-semibold block mt-3">Custom size (KB)<input id="custom-target" type="number" min="1" max="20480" step="any" value="100" class="block mt-1 w-full min-h-11 rounded-lg border border-line p-3 font-normal"/></label><p class="text-xs text-muted mt-2">An upper size goal, not an exact guarantee. Actual output is shown after encoding.</p><label class="flex items-center gap-2 mt-2 min-h-11"><input id="allow-smaller" type="checkbox"/> Allow smaller pixel dimensions if needed</label></div>
+<div id="target-controls"><label class="text-sm font-semibold block">Target size<select id="target" class="block mt-1 w-full min-h-11 rounded-lg border border-line p-3 font-normal"><option value="20">20 KB</option><option value="50">50 KB</option><option value="100" selected>100 KB</option><option value="200">200 KB</option><option value="custom">Custom target</option></select></label><label id="custom-control" hidden class="text-sm font-semibold block mt-3">Custom size (KB)<input id="custom-target" type="number" min="1" max="20480" step="any" value="100" class="block mt-1 w-full min-h-11 rounded-lg border border-line p-3 font-normal"/></label><p class="text-xs text-muted mt-2">An upper size goal, not an exact guarantee. One KB is 1,024 bytes. Actual output is shown after encoding.</p><label class="flex items-center gap-2 mt-2 min-h-11"><input id="allow-smaller" type="checkbox"/> Allow smaller pixel dimensions if needed</label></div>
 <label class="text-sm font-semibold block">Output format<select id="compress-format" class="block mt-1 w-full min-h-11 rounded-lg border border-line p-3 font-normal"><option value="same">Same as original</option><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></label>
-<div id="compress-quality-field"><label for="compress-quality" class="flex justify-between text-sm font-semibold">Quality <output id="compress-quality-value">85%</output></label><input type="range" min="10" max="100" value="85" id="compress-quality" class="w-full min-h-11 accent-accent"/><p class="text-xs text-muted">In target mode this is the starting quality; lower levels may be tried automatically.</p></div><p id="compress-format-note" class="text-xs text-muted"></p>
-<button id="compress" type="button" class="button w-full justify-center min-h-11 disabled:opacity-50">Compress image</button></fieldset><p id="compress-status" role="status" aria-live="polite" class="text-sm text-muted break-words"></p><p id="compress-error" role="alert" class="text-sm text-red-800 font-semibold break-words"></p></div>
-<div class="card"><h2 class="text-xl font-bold">3. Compare and download</h2><div class="grid sm:grid-cols-2 gap-3 mt-4"><div class="min-w-0"><h3 class="text-sm font-semibold mb-2">Original</h3><div class="min-h-48 rounded-lg border border-line bg-paper grid place-items-center overflow-hidden p-2"><img id="compress-original" alt="Original selected image" hidden class="block max-h-64 max-w-full object-contain"/><span id="compress-original-empty" class="text-sm text-muted">Choose an image</span></div><p id="compress-original-stats" class="text-xs text-muted mt-2 break-words"></p></div><div class="min-w-0"><h3 class="text-sm font-semibold mb-2">Compressed</h3><div class="min-h-48 rounded-lg border border-line bg-paper grid place-items-center overflow-hidden p-2"><img id="compress-result" alt="Compressed image preview" hidden class="block max-h-64 max-w-full object-contain"/><span id="compress-result-empty" class="text-sm text-muted">Compress to compare</span></div><p id="compress-result-stats" class="text-xs text-muted mt-2 break-words"></p></div></div><p id="compress-comparison" aria-live="polite" class="text-sm mt-4 break-words"></p><button id="compress-download" disabled type="button" class="button w-full justify-center min-h-11 mt-5 disabled:opacity-50">Download compressed image</button><p class="text-xs text-muted mt-3">Review the file and pixel dimensions before downloading. If it is larger than the original, consider keeping the original.</p></div>
-</section><article class="prose-local mt-12"><h2>How to make an image smaller in KB</h2><ol class="list-decimal pl-6 space-y-2"><li>Choose a JPG, PNG or WebP image.</li><li>Choose an upper target in KB or a quality level. If reducing the dimensions is acceptable, enable that option in target mode.</li><li>Select a format and compress. Review the actual output size and quality before downloading.</li></ol><h2>Compress an image to 20, 50, 100 or 200 KB</h2><p>Choose the closest preset for your upload limit, or enter a custom target such as 500 KB. If a portal lists both minimum and maximum file sizes, check the final number against both. A target is an upper limit to aim for, not an exact file size.</p><h2>Example: a 20 KB target tested in the browser</h2><p>In a local Chrome test, a synthetic 320 × 240 transparent PNG of 257,103 bytes was encoded as JPEG with a 20 KB target and the same dimensions. The downloaded JPEG was 12,014 bytes and the transparent area became white. This is one test image, not an expected saving for every photograph; actual size depends on content and settings.</p><h2>Check both the minimum and maximum file size</h2><p>For an application that accepts a photo between 20 and 50 KB, choosing 50 KB is a starting point. If the compressed output is 18 KB, it is below the required minimum even though it meets the maximum. Raise the quality or use a larger result, and check the displayed byte count against the instructions. This tool treats a target as a maximum goal rather than padding a file to an exact number.</p><h2>What happens when a target is too small?</h2><p>For a detailed 2,000 × 1,500 photograph, a 20 KB target may require very low quality or smaller dimensions. The tool tries a limited range of actual encodings and reports the smallest candidate when the goal cannot be met. It does not claim an exact size and does not silently reduce dimensions unless you allow it.</p><h2>Which settings should I choose?</h2><p>JPG and WebP can trade image detail for smaller files; PNG is lossless, so lowering quality does not change PNG output. If transparency matters, retain PNG or WebP. JPG fills transparency with white. A freshly encoded image may be larger than an already optimized source.</p><h2>Compare the original and compressed file</h2><p>When a 180 KB image is reduced to 90 KB, the saving is 50%. A smaller file does not always mean the same appearance, especially around text, faces and fine lines. Zoom in before you replace a product photo or upload an official document. If an already optimized image grows after re-encoding, keep its original instead of downloading a larger copy.</p><h2>Common questions</h2><h3 class="font-semibold">Can you guarantee my exam photo will be accepted?</h3><p>No. Check the current official portal guidance for minimum and maximum size, dimensions and format. The preview shows actual bytes and dimensions; confirm compliance before uploading elsewhere.</p><h3 class="font-semibold">Does compression change my original file?</h3><p>No. Downloading makes a new encoded copy. Original EXIF and other metadata are not retained in the new file.</p><h3 class="font-semibold">Can I keep the same dimensions?</h3><p>Yes. Leave the smaller-dimensions option unchecked. If the requested KB target is not achievable without resizing, the tool reports that rather than silently changing the dimensions.</p><p>Need a specific width or height? <a href="/tools/image-tools/resize-image/">Resize Image</a>.</p></article><section class="compress-related mt-10" aria-labelledby="compression-related"><h2 id="compression-related" class="text-xl font-bold">Compress a particular image format</h2><p class="text-muted mt-2">Choose the dedicated tool for the appropriate format and options.</p><div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-4"><a href="/tools/image-tools/compress-jpeg/">JPEG Compressor <span aria-hidden="true">→</span></a><a href="/tools/image-tools/png-compressor/">PNG Compressor <span aria-hidden="true">→</span></a><a href="/tools/image-tools/gif-compressor/">GIF Compressor <span aria-hidden="true">→</span></a></div></section></div></BaseLayout>
+<div id="compress-quality-field"><label for="compress-quality" class="flex justify-between text-sm font-semibold">Quality <output id="compress-quality-value">85%</output></label><input type="range" min="10" max="100" value="85" id="compress-quality" class="w-full min-h-11 accent-accent"/><p class="text-xs text-muted">In target mode this is the starting quality; lower levels down to 10% may be tried automatically.</p></div><p id="compress-format-note" class="text-xs text-muted"></p>
+<button id="compress" type="button" class="button w-full justify-center min-h-11 disabled:opacity-50">Compress image</button></fieldset><button id="compress-cancel" type="button" class="w-full rounded-lg border border-line min-h-11 px-3 font-semibold text-sm text-accent-dark disabled:opacity-50" disabled>Cancel compression</button><p id="compress-status" role="status" aria-live="polite" class="text-sm text-muted break-words"></p><p id="compress-error" role="alert" class="text-sm text-red-800 font-semibold break-words"></p></div>
+<div class="card min-w-0"><h2 class="text-xl font-bold">3. Compare and download</h2><div class="grid sm:grid-cols-2 gap-3 mt-4"><div class="min-w-0"><h3 class="text-sm font-semibold mb-2">Original</h3><div class="compress-checker min-h-48 rounded-lg border border-line grid place-items-center overflow-hidden p-2"><img id="compress-original" alt="Original selected image" hidden class="block max-h-64 max-w-full object-contain"/><span id="compress-original-empty" class="text-sm text-muted">Choose an image</span></div><p id="compress-original-stats" class="text-xs text-muted mt-2 break-words"></p></div><div class="min-w-0"><h3 id="compress-result-heading" class="text-sm font-semibold mb-2">Compressed</h3><div class="compress-checker min-h-48 rounded-lg border border-line grid place-items-center overflow-hidden p-2"><img id="compress-result" alt="Compressed image preview" hidden class="block max-h-64 max-w-full object-contain"/><span id="compress-result-empty" class="text-sm text-muted">Compress to compare</span></div><p id="compress-result-stats" class="text-xs text-muted mt-2 break-words"></p></div></div><p id="compress-comparison" aria-live="polite" class="text-sm mt-4 break-words"></p><button id="compress-download" disabled type="button" class="button w-full justify-center min-h-11 mt-5 disabled:opacity-50">Download compressed image</button><p class="text-xs text-muted mt-3">Review the file and pixel dimensions before downloading. A checkerboard preview shows transparent areas and is not part of the downloaded image.</p></div>
+</section><article class="prose-local mt-12"><h2>How to make an image smaller in KB</h2><ol class="list-decimal pl-6 space-y-2"><li>Choose a JPG, PNG or WebP image.</li><li>Choose an upper target in KB or a quality level. If reducing the dimensions is acceptable, enable that option in target mode.</li><li>Select a format and compress. Review the actual output size and quality before downloading.</li></ol><h2>Compress an image to 20, 50, 100 or 200 KB</h2><p>Choose the closest preset for your upload limit, or enter a custom target such as 500 KB. If a portal lists both minimum and maximum file sizes, check the final number against both. A target is an upper limit to aim for, not an exact file size.</p><h2>Example: a 20 KB target tested in the browser</h2><p>In a local Chrome test, a synthetic 320 × 240 transparent PNG of 257,103 bytes was encoded as JPEG with a 20 KB target and the same dimensions. The downloaded JPEG was 12,014 bytes and the transparent area became white. This is one test image, not an expected saving for every photograph; actual size depends on content and settings.</p><h2>Check both the minimum and maximum file size</h2><p>For an application that accepts a photo between 20 and 50 KB, choosing 50 KB is a starting point. If the compressed output is 18 KB, it is below the required minimum even though it meets the maximum. Raise the quality or use a larger result, and check the displayed byte count against the instructions. This tool treats a target as a maximum goal rather than padding a file to an exact number.</p><h2>What happens when a target is too small?</h2><p>For a detailed 2,000 × 1,500 photograph, a 20 KB target may require very low quality or smaller dimensions. The tool tries a limited range of actual encodings (quality down to 10% for JPG/WebP, or lossless and palette color optimization for PNG) and reports the smallest candidate when the goal cannot be met. It does not claim an exact size and does not silently reduce dimensions unless you allow it.</p><h2>Which settings should I choose?</h2><p>JPG and WebP can trade image detail for smaller files; PNG quality mode uses lossless stream optimization without changing pixels, while PNG Target KB mode can reduce palette colors if needed. If transparency matters, retain PNG or WebP. JPG fills transparency with white. When keeping the same format, the original file is retained if re-encoding does not make it smaller.</p><h2>Compare the original and compressed file</h2><p>When a 180 KB image is reduced to 90 KB, the saving is 50%. A smaller file does not always mean the same appearance, especially around text, faces and fine lines. Zoom in before you replace a product photo or upload an official document.</p><h2>Common questions</h2><h3 class="font-semibold">Can you guarantee my exam photo will be accepted?</h3><p>No. Check the current official portal guidance for minimum and maximum size, dimensions and format. The preview shows actual bytes and dimensions; confirm compliance before uploading elsewhere.</p><h3 class="font-semibold">Does compression change my original file?</h3><p>No. Downloading makes a new encoded copy. Original EXIF and other metadata are not retained when the image is re-encoded or converted; when the original is retained unchanged in same-format mode, its metadata stays intact.</p><h3 class="font-semibold">Can I keep the same dimensions?</h3><p>Yes. Leave the smaller-dimensions option unchecked. If the requested KB target is not achievable without resizing, the tool reports that rather than silently changing the dimensions.</p><p>Need a specific width or height? <a href="/tools/image-tools/resize-image/">Resize Image</a>.</p></article><section class="compress-related mt-10" aria-labelledby="compression-related"><h2 id="compression-related" class="text-xl font-bold">Compress a particular image format</h2><p class="text-muted mt-2">Choose the dedicated tool for the appropriate format and options.</p><div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-4"><a href="/tools/image-tools/compress-jpeg/">JPEG Compressor <span aria-hidden="true">→</span></a><a href="/tools/image-tools/png-compressor/">PNG Compressor <span aria-hidden="true">→</span></a><a href="/tools/image-tools/gif-compressor/">GIF Compressor <span aria-hidden="true">→</span></a></div></section></div></BaseLayout>
 <script>
-import { LIMITS, inspectImage, validateDimensions, outputName } from '../../../lib/resize-image.mjs';
-import { targetBytes, findCompressed } from '../../../lib/compress-image.mjs';
-const el=(id:string)=>document.getElementById(id)!,input=(id:string)=>el(id) as HTMLInputElement,img=(id:string)=>el(id) as HTMLImageElement,select=(id:string)=>el(id) as HTMLSelectElement;
-const settings=el('compress-settings') as HTMLFieldSetElement, button=el('compress') as HTMLButtonElement,download=el('compress-download') as HTMLButtonElement;
-let bitmap:ImageBitmap|null=null,originalUrl='',resultUrl='',sourceType='',sourceName='',sourceSize=0,version=0,selection=0,busy=false;
-const mode=()=> (document.querySelector('input[name=compress-mode]:checked') as HTMLInputElement).value,mime=()=>select('compress-format').value==='same'?sourceType:select('compress-format').value;
-const error=(s='')=>el('compress-error').textContent=s,status=(s='')=>el('compress-status').textContent=s;
-const size=(n:number)=> (n/1024).toFixed(2)+' KB ('+n.toLocaleString('en-US')+' bytes)';
-function clearResult(){version++;if(resultUrl)URL.revokeObjectURL(resultUrl);resultUrl='';img('compress-result').removeAttribute('src');img('compress-result').hidden=true;el('compress-result-empty').hidden=false;el('compress-result-stats').textContent='';el('compress-comparison').textContent='';download.disabled=true;button.disabled=busy;}
-function clearOriginal(){clearResult();bitmap?.close();bitmap=null;if(originalUrl)URL.revokeObjectURL(originalUrl);originalUrl='';img('compress-original').removeAttribute('src');img('compress-original').hidden=true;el('compress-original-empty').hidden=false;el('compress-original-stats').textContent='';el('compress-file-info').textContent='';settings.disabled=true;}
-function sync(){el('target-controls').hidden=mode()!=='target';el('custom-control').hidden=select('target').value!=='custom';const type=mime();el('compress-quality-field').hidden=type==='image/png';input('compress-quality').disabled=type==='image/png';el('compress-format-note').textContent=type==='image/png'?'PNG is lossless. A smaller target may need fewer pixels or a different format.':type==='image/jpeg'?'JPG fills transparent areas with white.':'WebP can retain transparency.';}
-input('compress-file').addEventListener('change',async()=>{const current=++selection;clearOriginal();error();status();const file=input('compress-file').files?.[0];if(!file)return;let decoded:ImageBitmap|null=null;status('Reading image…');try{if(file.size>LIMITS.bytes)throw Error('Choose a file no larger than 20 MB.');const meta=inspectImage(await file.arrayBuffer());if(current!==selection)return;decoded=await createImageBitmap(file);if(current!==selection){decoded.close();return;}validateDimensions(decoded.width,decoded.height);bitmap=decoded;decoded=null;sourceType=meta.type;sourceName=file.name;sourceSize=file.size;originalUrl=URL.createObjectURL(file);img('compress-original').src=originalUrl;img('compress-original').hidden=false;el('compress-original-empty').hidden=true;el('compress-original-stats').textContent=bitmap.width+' × '+bitmap.height+' px · '+size(sourceSize);el('compress-file-info').textContent=file.name;select('compress-format').value='same';settings.disabled=false;sync();status('Image ready.');}catch(e){decoded?.close();if(current!==selection)return;clearOriginal();status();error(e instanceof Error?e.message:'Could not read image.');}});
-for(const control of document.querySelectorAll('#compress-settings input,#compress-settings select'))control.addEventListener('input',()=>{clearResult();error();status();el('compress-quality-value').textContent=input('compress-quality').value+'%';sync();});
-button.addEventListener('click',async()=>{if(!bitmap||busy)return;clearResult();error();status();busy=true;const token=version,source=bitmap,type=mime();let canvas:HTMLCanvasElement|null=null;try{const target=mode()==='target'?targetBytes(select('target').value==='custom'?input('custom-target').valueAsNumber:Number(select('target').value)):null;button.disabled=true;status('Compressing…');canvas=document.createElement('canvas');const result=await findCompressed({width:source.width,height:source.height,target,quality:input('compress-quality').valueAsNumber/100,allowResize:!!target&&input('allow-smaller').checked,lossless:type==='image/png',cancelled:()=>token!==version,encode:async(w:number,h:number,q:number)=>{canvas!.width=w;canvas!.height=h;const ctx=canvas!.getContext('2d');if(!ctx)throw Error('Canvas is unavailable.');if(type==='image/jpeg'){ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);}ctx.imageSmoothingQuality='high';ctx.drawImage(source,0,0,w,h);const blob=await new Promise<Blob|null>(r=>canvas!.toBlob(r,type,q));if(!blob||blob.type!==type)throw Error('This browser cannot encode that format. Choose another format.');return blob;}});if(token!==version||!result)return;const {blob,width,height,metTarget}=result;resultUrl=URL.createObjectURL(blob);img('compress-result').src=resultUrl;img('compress-result').hidden=false;el('compress-result-empty').hidden=true;el('compress-result-stats').textContent=width+' × '+height+' px · '+size(blob.size)+' · '+type.split('/')[1].toUpperCase();const diff=100*(sourceSize-blob.size)/sourceSize;el('compress-comparison').textContent=(diff>=0?diff.toFixed(1)+'% smaller than original.':(-diff).toFixed(1)+'% larger than original.')+(target?(metTarget?' Target met (at or below '+size(target)+').':' Target not met; smallest candidate from the attempted settings is shown.'):'');download.disabled=false;status('Output ready to review.');}catch(e){if(token===version){error(e instanceof Error?e.message:'Compression failed.');status();}}finally{if(canvas){canvas.width=0;canvas.height=0;}busy=false;button.disabled=false;}});
-download.addEventListener('click',()=>{if(!resultUrl)return;const a=document.createElement('a');a.href=resultUrl;a.download=outputName(sourceName,mime()).replace('-resized.','-compressed.');document.body.appendChild(a);a.click();a.remove();});
-window.addEventListener('pagehide',()=>{selection++;clearOriginal();input('compress-file').value='';});
+import { LIMITS, inspectImage, hasJpegEoi, validateDimensions, outputName } from '../../../lib/resize-image.mjs';
+import { targetBytes, findCompressed, TARGET_SCALES } from '../../../lib/compress-image.mjs';
+import { optimizePng, pickSmaller } from '../../../lib/compress-format.mjs';
+import { runIndexedPng } from '../../../lib/png-worker-client';
+
+const el = (id: string) => document.getElementById(id)!;
+const input = (id: string) => el(id) as HTMLInputElement;
+const img = (id: string) => el(id) as HTMLImageElement;
+const select = (id: string) => el(id) as HTMLSelectElement;
+const settings = el('compress-settings') as HTMLFieldSetElement;
+const button = el('compress') as HTMLButtonElement;
+const download = el('compress-download') as HTMLButtonElement;
+const cancelBtn = el('compress-cancel') as HTMLButtonElement;
+const clearBtn = el('compress-clear') as HTMLButtonElement;
+
+let bitmap: ImageBitmap | null = null;
+let sourceBlob: Blob | null = null;
+let sourceBuffer: ArrayBuffer | null = null;
+let originalUrl = '';
+let resultUrl = '';
+let resultName = '';
+let sourceType = '';
+let sourceName = '';
+let sourceSize = 0;
+let version = 0;
+let selection = 0;
+let busy = false;
+let cancelRequested = false;
+let activeWorker: Worker | null = null;
+
+const mode = () => (document.querySelector('input[name=compress-mode]:checked') as HTMLInputElement).value;
+const mime = () => select('compress-format').value === 'same' ? sourceType : select('compress-format').value;
+const error = (s = '') => { el('compress-error').textContent = s; };
+const status = (s = '') => { el('compress-status').textContent = s; };
+const size = (n: number) => (n / 1024).toFixed(2) + ' KB (' + n.toLocaleString('en-US') + ' bytes)';
+
+function setWorker(w: Worker | null) { activeWorker = w; }
+function stopActiveWorker() {
+  if (activeWorker) {
+    activeWorker.terminate();
+    activeWorker = null;
+  }
+}
+function refresh() {
+  button.disabled = !bitmap || busy;
+  cancelBtn.disabled = !busy;
+}
+function clearResult() {
+  version++;
+  stopActiveWorker();
+  if (resultUrl) URL.revokeObjectURL(resultUrl);
+  resultUrl = '';
+  resultName = '';
+  img('compress-result').removeAttribute('src');
+  img('compress-result').hidden = true;
+  el('compress-result-empty').hidden = false;
+  el('compress-result-heading').textContent = 'Compressed';
+  el('compress-result-stats').textContent = '';
+  el('compress-comparison').textContent = '';
+  download.disabled = true;
+  download.textContent = 'Download compressed image';
+  refresh();
+}
+function clearOriginal() {
+  clearResult();
+  bitmap?.close();
+  bitmap = null;
+  sourceBlob = null;
+  sourceBuffer = null;
+  if (originalUrl) URL.revokeObjectURL(originalUrl);
+  originalUrl = '';
+  img('compress-original').removeAttribute('src');
+  img('compress-original').hidden = true;
+  el('compress-original-empty').hidden = false;
+  el('compress-original-stats').textContent = '';
+  el('compress-file-info').textContent = '';
+  settings.disabled = true;
+  clearBtn.disabled = true;
+}
+function sync() {
+  el('target-controls').hidden = mode() !== 'target';
+  el('custom-control').hidden = select('target').value !== 'custom';
+  const type = mime();
+  el('compress-quality-field').hidden = type === 'image/png';
+  input('compress-quality').disabled = type === 'image/png';
+  el('compress-format-note').textContent = type === 'image/png'
+    ? 'PNG uses lossless optimization first; Target KB may also reduce colors while retaining dimensions by default.'
+    : type === 'image/jpeg'
+      ? 'JPG fills transparent areas with white.'
+      : 'WebP can retain transparency.';
+}
+
+input('compress-file').addEventListener('change', async () => {
+  const current = ++selection;
+  clearOriginal();
+  error();
+  status();
+  const file = input('compress-file').files?.[0];
+  if (!file) return;
+  clearBtn.disabled = false;
+  let decoded: ImageBitmap | null = null;
+  status('Reading image…');
+  try {
+    if (file.size > LIMITS.bytes) throw Error('Choose a file no larger than 20 MB.');
+    const bytes = await file.arrayBuffer();
+    if (current !== selection) return;
+    const meta = inspectImage(bytes);
+    if (meta.type === 'image/jpeg' && !hasJpegEoi(bytes)) throw Error('This JPEG is incomplete or damaged.');
+    const verified = new Blob([bytes], { type: meta.type });
+    decoded = await createImageBitmap(verified);
+    if (current !== selection) { decoded.close(); return; }
+    validateDimensions(decoded.width, decoded.height);
+    bitmap = decoded;
+    decoded = null;
+    sourceBlob = verified;
+    sourceBuffer = meta.type === 'image/png' ? bytes : null;
+    sourceType = meta.type;
+    sourceName = file.name;
+    sourceSize = file.size;
+    originalUrl = URL.createObjectURL(verified);
+    img('compress-original').src = originalUrl;
+    img('compress-original').hidden = false;
+    el('compress-original-empty').hidden = true;
+    el('compress-original-stats').textContent = bitmap.width + ' × ' + bitmap.height + ' px · ' + size(sourceSize);
+    el('compress-file-info').textContent = file.name;
+    select('compress-format').value = 'same';
+    settings.disabled = false;
+    clearBtn.disabled = false;
+    sync();
+    refresh();
+    status('Image ready.');
+  } catch (e) {
+    decoded?.close();
+    if (current !== selection) return;
+    clearOriginal();
+    input('compress-file').value = '';
+    status();
+    error(e instanceof Error ? e.message : 'Could not read image.');
+  }
+});
+
+clearBtn.addEventListener('click', () => {
+  selection++;
+  cancelRequested = false;
+  input('compress-file').value = '';
+  clearOriginal();
+  error();
+  status('Image cleared.');
+});
+
+cancelBtn.addEventListener('click', () => {
+  if (!busy) return;
+  cancelRequested = true;
+  clearResult();
+  error();
+  status('Cancelling…');
+});
+
+for (const control of document.querySelectorAll('#compress-settings input, #compress-settings select')) {
+  const eventName = control instanceof HTMLSelectElement || (control instanceof HTMLInputElement && ['radio', 'checkbox'].includes(control.type))
+    ? 'change'
+    : 'input';
+  control.addEventListener(eventName, () => {
+    clearResult();
+    error();
+    status();
+    el('compress-quality-value').textContent = input('compress-quality').value + '%';
+    sync();
+  });
+}
+
+button.addEventListener('click', async () => {
+  if (!bitmap || !sourceBlob || busy) return;
+  clearResult();
+  error();
+  status();
+  busy = true;
+  cancelRequested = false;
+  refresh();
+  const token = version;
+  const source = bitmap;
+  const origBlob = sourceBlob;
+  const origBuffer = sourceBuffer;
+  const origType = sourceType;
+  const origName = sourceName;
+  const type = mime();
+  const sameFormat = type === origType;
+  const cancelled = () => token !== version;
+  let canvas: HTMLCanvasElement | null = null;
+
+  const releaseCanvas = () => {
+    if (canvas) {
+      canvas.width = 0;
+      canvas.height = 0;
+      canvas = null;
+    }
+  };
+  const drawToCanvas = (w: number, h: number) => {
+    canvas ??= document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw Error('Canvas is unavailable.');
+    if (type === 'image/jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); }
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(source, 0, 0, w, h);
+    return ctx;
+  };
+  const encodeCanvas = async (w: number, h: number, q: number) => {
+    if (cancelled()) throw Error('Cancelled.');
+    drawToCanvas(w, h);
+    const blob = await new Promise<Blob | null>(r => canvas!.toBlob(r, type, type === 'image/png' ? undefined : q));
+    if (!blob || blob.type !== type) throw Error('This browser cannot encode that format. Choose another format.');
+    return blob;
+  };
+
+  try {
+    const target = mode() === 'target'
+      ? targetBytes(select('target').value === 'custom' ? input('custom-target').valueAsNumber : Number(select('target').value))
+      : null;
+    const allowResize = !!target && input('allow-smaller').checked;
+    status('Compressing…');
+    const original = { blob: origBlob, width: source.width, height: source.height, kind: 'original', colors: undefined as number | undefined };
+    let candidate: { blob: Blob; width: number; height: number; kind: string; colors?: number } | null = null;
+    let unsupported = false;
+
+    if (sameFormat && target !== null && origBlob.size <= target) {
+      candidate = null;
+    } else if (type === 'image/png') {
+      if (sameFormat && origBuffer) {
+        const lossless = await optimizePng(origBlob, origBuffer, cancelled);
+        if (cancelled() || !lossless) return;
+        unsupported = lossless.unsupported;
+        candidate = { blob: lossless.blob, width: source.width, height: source.height, kind: 'lossless' };
+      } else {
+        const encoded = await encodeCanvas(source.width, source.height, 1);
+        if (cancelled()) return;
+        candidate = { blob: encoded, width: source.width, height: source.height, kind: 'reencoded' };
+      }
+
+      if (target !== null && candidate.blob.size > target && !unsupported) {
+        status('Optimizing PNG colors without changing dimensions…');
+        const ctx = drawToCanvas(source.width, source.height);
+        const pixels = ctx.getImageData(0, 0, source.width, source.height).data;
+        releaseCanvas();
+        const indexed = await runIndexedPng(pixels, source.width, source.height, target, cancelled, setWorker);
+        if (cancelled()) return;
+        if (indexed && indexed.blob.size < candidate.blob.size) candidate = indexed;
+      }
+
+      if (allowResize && target !== null && candidate.blob.size > target) {
+        const seenDims = new Set<string>([source.width + 'x' + source.height]);
+        for (const scale of TARGET_SCALES.slice(1)) {
+          if (cancelled()) return;
+          const w = Math.max(1, Math.round(source.width * scale));
+          const h = Math.max(1, Math.round(source.height * scale));
+          const dimKey = w + 'x' + h;
+          if (seenDims.has(dimKey)) continue;
+          seenDims.add(dimKey);
+          status('Trying smaller dimensions (' + w + ' × ' + h + ' px)…');
+          const ctx = drawToCanvas(w, h);
+          const encoded = await new Promise<Blob | null>(r => canvas!.toBlob(r, 'image/png'));
+          if (cancelled()) return;
+          if (!encoded || encoded.type !== 'image/png') throw Error('This browser cannot encode PNG.');
+          let bestAtScale: { blob: Blob; width: number; height: number; kind: string; colors?: number } = { blob: encoded, width: w, height: h, kind: 'reencoded' };
+          if (!unsupported && bestAtScale.blob.size > target) {
+            const pixels = ctx.getImageData(0, 0, w, h).data;
+            releaseCanvas();
+            const indexed = await runIndexedPng(pixels, w, h, target, cancelled, setWorker);
+            if (cancelled()) return;
+            if (indexed && indexed.blob.size < bestAtScale.blob.size) bestAtScale = indexed;
+          }
+          releaseCanvas();
+          if (bestAtScale.blob.size < candidate.blob.size) candidate = bestAtScale;
+          if (bestAtScale.blob.size <= target) break;
+        }
+      }
+    } else {
+      const r = await findCompressed({
+        width: source.width,
+        height: source.height,
+        target,
+        quality: input('compress-quality').valueAsNumber / 100,
+        allowResize,
+        lossless: false,
+        cancelled,
+        encode: encodeCanvas,
+      });
+      if (cancelled() || !r) return;
+      candidate = { ...r, kind: 'reencoded' };
+    }
+
+    if (cancelled()) return;
+    const result = sameFormat
+      ? pickSmaller(original, candidate, target)
+      : { ...candidate!, unchanged: false, metTarget: target === null ? null : candidate!.blob.size <= target };
+    const { width, height, unchanged, metTarget } = result;
+    const resized = width !== source.width || height !== source.height;
+    resultUrl = URL.createObjectURL(result.blob);
+    resultName = outputName(origName, type, unchanged ? 'unchanged' : 'compressed');
+    img('compress-result').src = resultUrl;
+    img('compress-result').hidden = false;
+    el('compress-result-empty').hidden = true;
+    el('compress-result-heading').textContent = unchanged ? 'Original retained' : 'Compressed';
+    el('compress-result-stats').textContent = width + ' × ' + height + ' px · ' + size(result.blob.size) + ' · ' + type.split('/')[1].toUpperCase();
+    const diff = 100 * (origBlob.size - result.blob.size) / origBlob.size;
+    const compared = unchanged
+      ? (target !== null && origBlob.size <= target
+        ? 'Already within your target; the original is retained.'
+        : 'No size reduction; the original file is retained.')
+      : (diff >= 0 ? diff.toFixed(1) + '% smaller than original.' : (-diff).toFixed(1) + '% larger than original.');
+    const targetNote = target !== null
+      ? (metTarget ? ' Target met (at or below ' + size(target) + ').' : ' Target not met; smallest candidate from the attempted settings is shown.')
+      : '';
+    const detail = unchanged
+      ? ''
+      : resized && result.kind === 'indexed'
+        ? ' Pixel dimensions reduced with your permission and palette reduced to ' + result.colors + ' colors.'
+        : resized
+          ? ' Pixel dimensions reduced with your permission.'
+          : result.kind === 'indexed'
+            ? ' Same dimensions; indexed PNG with ' + result.colors + ' colors.'
+            : result.kind === 'lossless'
+              ? ' Lossless PNG optimization; existing pixel data and metadata retained.'
+              : '';
+    el('compress-comparison').textContent = compared + targetNote + detail + (unsupported ? ' This browser does not support native PNG stream recompression.' : '');
+    download.disabled = false;
+    download.textContent = unchanged ? 'Download unchanged original' : 'Download compressed image';
+    status('Output ready to review.');
+  } catch (e) {
+    if (!cancelled()) {
+      error(e instanceof Error ? e.message : 'Compression failed.');
+      status();
+    }
+  } finally {
+    releaseCanvas();
+    stopActiveWorker();
+    busy = false;
+    if (cancelRequested) {
+      cancelRequested = false;
+      status('Compression cancelled.');
+    }
+    refresh();
+  }
+});
+
+download.addEventListener('click', () => {
+  if (!resultUrl) return;
+  const a = document.createElement('a');
+  a.href = resultUrl;
+  a.download = resultName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+});
+
+window.addEventListener('pagehide', () => {
+  selection++;
+  clearOriginal();
+  input('compress-file').value = '';
+});
+window.addEventListener('pageshow', event => {
+  if (event.persisted) {
+    error();
+    status();
+    refresh();
+  }
+});
 </script><style>
 [hidden]{display:none!important}
+.compress-checker{background-color:#fff;background-image:conic-gradient(#e5ece9 25%,#fff 0 50%,#e5ece9 0 75%,#fff 0);background-size:18px 18px}
 .compression-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.38fr);align-items:center;gap:24px;padding:29px 32px;border:1px solid #d9e2df;border-radius:20px;background:linear-gradient(120deg,#fff 45%,#eff7f2 100%)}
 .compress-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.compress-tags span{background:#e4f1e9;color:#23594c;border-radius:8px;padding:6px 9px;font-size:.78rem;font-weight:650}
 .size-graphic{padding:18px;border-radius:14px;background:#e6f1e9;border:1px solid #ccded5}.size-row{display:flex;justify-content:space-between;color:#294d47;font-size:.8rem;font-weight:700;gap:10px}.size-bar{height:12px;border-radius:8px;overflow:hidden;background:#d0e0d7;margin:8px 0 15px}.size-bar i{width:100%;height:100%;display:block;border-radius:8px;background:#68a394}.size-bar.half i{width:50%;background:#12685e}.size-graphic small{font-size:.73rem;color:#456b5d;font-weight:600}

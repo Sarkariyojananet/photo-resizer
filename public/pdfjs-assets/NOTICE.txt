@@ -1,0 +1,6 @@
+PDF runtime data and notices
+PDF.js 6.5.438 (Apache-2.0), official npm package pdfjs-dist; exact copies of CMaps, standard fonts, ICC data and selected image decoder WASM/fallbacks and their upstream license notices. No PDF scripting sandbox (QuickJS binaries are intentionally not included).
+Source: https://github.com/mozilla/pdf.js/releases/tag/v6.5.438
+PDF-lib 1.17.1 (MIT) and bundled dependency notices are in pdf-lib-licenses.
+Source: https://github.com/Hopding/pdf-lib/releases/tag/v1.17.1
+Runtime data is served from this website only when the PDF tools require it. No external CDN, no paid API.

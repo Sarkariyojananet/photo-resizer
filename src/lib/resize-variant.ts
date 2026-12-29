@@ -1,4 +1,4 @@
-import { LIMITS, inspectImage, validateDimensions, scaledDimensions, lockedDimensions, outputName } from './resize-image.mjs';
+import { LIMITS, inspectImage, hasJpegEoi, validateDimensions, scaledDimensions, lockedDimensions, outputName } from './resize-image.mjs';
 
 export function mountResizeVariant(root: HTMLElement) {
  const el = (id:string) => root.querySelector('#rv-'+id) as HTMLElement;
@@ -25,14 +25,14 @@ export function mountResizeVariant(root: HTMLElement) {
  const bytes=await f.arrayBuffer();if(token!==selection)return;
  const meta=inspectImage(bytes);
  if(requiredMime&&meta.type!==requiredMime)throw Error('Choose a genuine '+root.dataset.variant!.toUpperCase()+' image for this tool. Renaming a file does not convert it.');
- if(meta.type==='image/jpeg'){const a=new Uint8Array(bytes);if(a[a.length-2]!==255||a[a.length-1]!==217)throw Error('This JPEG is incomplete or has unsupported trailing data.');}
+ if(meta.type==='image/jpeg'&&!hasJpegEoi(bytes))throw Error('This JPEG is incomplete or damaged.');
  const actualFile = new Blob([bytes],{type:meta.type});
  decoded=await createImageBitmap(actualFile);if(token!==selection){decoded.close();return;}validateDimensions(decoded.width,decoded.height);
  bitmap=decoded;decoded=null;sourceType=meta.type;sourceName=f.name;originalUrl=URL.createObjectURL(actualFile);img('original').src=originalUrl;img('original').hidden=false;el('original-empty').hidden=true;el('file-info').textContent=f.name;el('original-stats').textContent=bitmap.width+' × '+bitmap.height+' px · '+size(f.size);
  input('width').value=String(bitmap.width);input('height').value=String(bitmap.height);input('lock').checked=true;lastAxis='width';settings.disabled=false;button('clear').disabled=false;adjustFormat();syncPercent();refreshButton();status('Image ready. Choose the new size.');
  }catch(e){decoded?.close();if(token!==selection)return;clearOriginal();input('file').value='';status();err(e instanceof Error?e.message:'Could not read this image.');}});
  button('clear').addEventListener('click',()=>{selection++;input('file').value='';clearOriginal();err();status('Image cleared.');});
- function syncLocked(){if(!bitmap||!input('lock').checked)return;try{const d=lockedDimensions(bitmap.width,bitmap.height,input(lastAxis).valueAsNumber,lastAxis);input(lastAxis==='width'?'height':'width').value=String(lastAxis==='width'?d.height:d.width);}catch{}}
+ function syncLocked(){if(!bitmap||!input('lock').checked)return;const other=lastAxis==='width'?'height':'width';try{const d=lockedDimensions(bitmap.width,bitmap.height,input(lastAxis).valueAsNumber,lastAxis);input(other).value=String(lastAxis==='width'?d.height:d.width);}catch{input(other).value='';}}
  function changed(){clearResult();err();status();}
  for(const field of ['width','height'])input(field).addEventListener('input',()=>{lastAxis=field;changed();syncLocked();});
  input('lock').addEventListener('change',()=>{lastAxis='width';changed();syncLocked();});
@@ -48,4 +48,5 @@ export function mountResizeVariant(root: HTMLElement) {
  }catch(e){if(token===version){err(e instanceof Error?e.message:'Could not resize this image.');status();}}finally{if(canvas){canvas.width=0;canvas.height=0;}busy=false;refreshButton();}});
  button('download').addEventListener('click',()=>{if(!resultUrl||!resultName)return;const a=document.createElement('a');a.href=resultUrl;a.download=resultName;document.body.appendChild(a);a.click();a.remove();});
  window.addEventListener('pagehide',()=>{selection++;clearOriginal();input('file').value='';});
+ window.addEventListener('pageshow',event=>{if(event.persisted){err();status();refreshButton();}});
 }

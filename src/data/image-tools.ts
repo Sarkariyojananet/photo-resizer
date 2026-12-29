@@ -58,7 +58,7 @@ export const imageTools = [
     "slug": "flip-image",
     "title": "Flip Image",
     "reference": "/flip-image",
-    "status": "planned",
+    "status": "available",
     "description": "Mirror an image left to right or top to bottom.",
     "intro": "A horizontal flip swaps the left and right sides, while a vertical flip swaps the top and bottom. Text and directional symbols also become mirrored, so check the result before using it.",
     "steps": [
@@ -75,7 +75,7 @@ export const imageTools = [
     "slug": "rotate-image",
     "title": "Rotate Image",
     "reference": "/rotate-image",
-    "status": "planned",
+    "status": "available",
     "description": "Turn an image through 90°, 180° or 270° to correct its orientation.",
     "intro": "A quarter-turn changes a landscape photo to portrait by swapping width and height. A half-turn keeps the dimensions but reverses top and bottom.",
     "steps": [
@@ -109,7 +109,7 @@ export const imageTools = [
     "slug": "color-picker",
     "title": "Image Color Picker",
     "reference": "/color-picker",
-    "status": "planned",
+    "status": "available",
     "description": "Inspect the color of a specific pixel in an image.",
     "intro": "A sampled pixel can help you match a photo's background to a graphic. A color near a shadow or anti-aliased edge may differ from a neighboring pixel, so the exact position matters.",
     "steps": [
@@ -126,7 +126,7 @@ export const imageTools = [
     "slug": "collage-maker",
     "title": "Photo Collage Maker",
     "reference": "https://www.photojoiner.net/",
-    "status": "planned",
+    "status": "available",
     "description": "Arrange multiple photographs into one composed image.",
     "intro": "A simple two- or four-photo grid can be useful for before-and-after pictures. The output canvas needs a deliberate size, spacing, and background; cropping each photo into a slot may hide part of its subject.",
     "steps": [
@@ -280,16 +280,16 @@ export const imageTools = [
     "title": "Compress GIF",
     "reference": "/gif-compressor",
     "status": "available",
-    "description": "Optimize animated GIF files without changing frame pixels, timing or looping.",
-    "intro": "An animated GIF contains multiple frames, timing and loop information. Saving only its first frame would destroy the animation, so this tool requires a real GIF decoder and encoder before it can be released.",
+    "description": "Losslessly optimize static and animated GIF files while keeping frames, timing, transparency and looping intact.",
+    "intro": "A GIF stores frame pixels, timing, transparency and loop settings. This tool recompresses LZW frame data losslessly in a local browser worker, with optional comment removal, and keeps the original if no smaller output is found.",
     "steps": [
-      "Inspect whether the GIF contains a single frame or animation.",
-      "Choose supported compression options after animation capabilities are verified.",
-      "Preview playback and review actual bytes before downloading."
+      "Choose a static or animated GIF (up to 12 MB, 4 MP canvas and 120 frames).",
+      "Optionally enable GIF comment removal if you do not need embedded notes.",
+      "Compress, compare the original and output playback and bytes, and download."
     ],
     "checks": [
-      "Verify frame count, frame delays, loop count, transparency and disposal semantics.",
-      "Cap decoded frames and total memory; do not fake GIF output with a still image."
+      "Preserves frame count, delays, disposal methods, transparency, palettes and loop extensions.",
+      "Rejects damaged, oversized or unsupported plain-text GIF blocks; never flattens animation."
     ]
   },
   {

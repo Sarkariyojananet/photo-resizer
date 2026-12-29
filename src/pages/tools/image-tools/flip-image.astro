@@ -1,0 +1,19 @@
+---
+import ImageOrientation from '../../../components/ImageOrientation.astro';
+---
+<ImageOrientation kind="flip" title="Flip Image - Mirror Photos Horizontally or Vertically" heading="Flip Image" description="Mirror a JPG, PNG or WebP image horizontally or vertically. Flip your picture locally, retain dimensions, preview and download the result." intro="Create a mirror image by flipping a photo from left to right or from top to bottom. Compare the original and reflected copy before downloading an image in the same format.">
+  <h2>How to mirror an image</h2>
+  <ol class="list-decimal pl-6 space-y-2"><li>Select a still JPG, PNG or WebP photo.</li><li>Choose horizontal flip for a left-right mirror, or vertical flip for a top-bottom reflection.</li><li>Choose JPG/WebP quality if applicable.</li><li>Flip the image, check the preview and download.</li></ol>
+  <h2>Horizontal vs. vertical flip</h2>
+  <p>A horizontal flip behaves like a mirror across the center of the picture: an object on the left moves to the right while its height remains the same. A vertical flip reflects across a horizontal centerline, so an object at the top moves to the bottom. An 800 × 600 px picture stays 800 × 600 px in either case.</p>
+  <h2>When mirroring is useful</h2>
+  <p>Try a horizontal flip to compare the mirrored and unmirrored versions of a selfie, to check a design's visual balance, or to correct backward text in a reflected photo. A vertical flip is more useful for making simple reflections in design work or correcting an image accidentally mirrored top to bottom. Check writing, logos and directional signs before using an altered photo; mirroring can reverse important information.</p>
+  <h2>Flip an image without resizing it</h2>
+  <p>The tool reflects the decoded pixels rather than stretching or cropping the image. PNG and WebP preserve the transparent regions of logos and cutouts. JPG and WebP are re-encoded, so the new byte count may differ from the original even though the pixel dimensions stay the same. For camera photos, EXIF orientation is applied before mirroring.</p>
+  <p>In a local browser test, an asymmetric 80 x 60 transparent PNG stayed 80 x 60 after both horizontal and vertical flip. Every decoded pixel moved to its expected reflected position, including the transparent area.</p><h2>Frequently asked questions</h2>
+  <h3>Is flipping the same as rotating?</h3><p>No. Flipping makes a reflection across one axis. Rotating turns the entire image, so it does not reverse writing in the same way. Use <a href="/tools/image-tools/rotate-image/">Rotate Image</a> to turn the picture by 90 or 180 degrees.</p>
+  <h3>Will the image become larger or smaller?</h3><p>Its width and height stay the same. The encoded size in bytes can change depending on format and selected quality.</p>
+  <h3>Can I flip both directions?</h3><p>This tool applies one reflection per output. Flipping both axes is geometrically equivalent to a 180-degree rotation; use the Rotate Image tool to make that change in one encoding.</p>
+  <h3>Is my photo sent anywhere?</h3><p>No. The file is decoded, reflected and encoded on your device. The downloaded copy does not guarantee retention of EXIF or other original metadata.</p>
+</ImageOrientation>
+
