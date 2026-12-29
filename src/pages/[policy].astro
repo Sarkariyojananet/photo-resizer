@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {policies} from '../data/policies';
+import {site} from '../config/site';
+export function getStaticPaths(){return policies.map(policy=>({params:{policy:policy.slug},props:{policy}}));}
+const {policy}=Astro.props;
+const contactEmail:string=site.contactEmail;
+---
+<BaseLayout title={policy.title} description={policy.description}><div class="container-shell py-12"><nav class="text-sm text-muted" aria-label="Breadcrumb"><a class="underline" href="/">Home</a> / {policy.title}</nav><article class="prose-local mt-8"><p class="eyebrow">Draft · Review before launch</p><h1 class="text-4xl font-bold leading-tight mt-3">{policy.title}</h1><p class="text-lg text-muted">{policy.intro}</p>{policy.sections.map(([heading,body])=><section><h2>{heading}</h2><p>{body}</p></section>)}{policy.slug==='contact' && (contactEmail ? <p>Email: <a href={'mailto:'+contactEmail}>{contactEmail}</a></p> : <p>A real, monitored contact address must be configured before the public launch. Until then, there is no contact submission method in this preview.</p>)}</article></div></BaseLayout>

@@ -1,0 +1,5 @@
+---
+import Icon from './Icon.astro';
+const { category } = Astro.props;
+---
+<a href={'/tools/'+category.slug+'/'} class="card block hover:border-accent hover:shadow-sm transition-colors group"><span class="inline-flex p-3 rounded-xl text-accent-dark bg-mint"><Icon name={category.icon}/></span><h3 class="text-lg font-semibold mt-4">{category.title}</h3><p class="mt-2 text-muted leading-relaxed text-sm">{category.description}</p><span class="mt-5 inline-flex text-accent-dark text-sm font-semibold gap-2">Explore category <span aria-hidden="true">→</span></span></a>
