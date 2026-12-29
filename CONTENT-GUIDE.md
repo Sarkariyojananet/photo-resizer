@@ -12,3 +12,9 @@ References (reviewed guidance, not executable skills):
 - https://developers.google.com/search/docs/fundamentals/creating-helpful-content
 - https://developers.google.com/search/docs/fundamentals/ai-optimization-guide
 - https://support.google.com/adsense/answer/7299563?hl=en
+
+## Image Tools draft review
+The 4 remaining planned pages use a distinct purpose, original plain-English explanation, proposed workflow and release tests. They are not claimed to be complete articles or functional tools. Before launch, review examples against real behavior, remove repetition and unsupported promises, assess whether format-specific pages truly warrant separate indexable routes, and preserve noindex until owner approval. Public Humanizer SKILL.md and Google people-first guidance were read as writing references, not installed or executed.
+
+## Keyword research ownership
+See docs/KEYWORD-MAP.md for source, region, date, metric distinctions and route intent. Use the primary phrase naturally, only when accurate; related wording is optional. One general resize route, one general compress route, no separate target-KB pages, no keywords meta tag, no search-volume guarantees, no indexing before actual tool readiness.

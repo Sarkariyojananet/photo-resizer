@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+const {variant, title, heading, description, intro} = Astro.props;
+const enlarge = variant === 'enlarge';
+const label = enlarge ? 'JPG, PNG or WebP' : variant.toUpperCase();
+const mime = !enlarge ? ({jpg:'image/jpeg',png:'image/png',webp:'image/webp'} as Record<string,string>)[variant] : '';
+const accept = enlarge ? 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp' : mime + (variant === 'jpg' ? ',.jpg,.jpeg' : ',.' + variant);
+const verb = enlarge ? 'Enlarge' : 'Resize';
+---
+<BaseLayout title={title} description={description}>
+<div class="container-shell py-10 md:py-14" id="resize-variant" data-variant={variant} data-mime={mime}>
+<nav aria-label="Breadcrumb" class="text-sm text-muted"><a class="underline" href="/">Home</a> / <a class="underline" href="/tools/image-tools/">Image tools</a> / {heading}</nav>
+<h1 class="text-4xl md:text-5xl font-bold tracking-tight mt-6">{heading}</h1>
+<p class="text-lg text-muted mt-3 max-w-3xl">{intro}</p>
+<section class="mt-8 grid lg:grid-cols-[.85fr_1.15fr] gap-5 items-start" aria-label={heading}>
+<div class="card space-y-5 min-w-0">
+<div><h2 class="text-xl font-bold">1. Choose an image</h2><label for="rv-file" class="mt-3 block font-semibold text-sm">{label} file</label><input id="rv-file" type="file" accept={accept} class="w-full mt-2 rounded-lg border border-line p-3 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-mint file:px-3 file:py-2 file:font-semibold file:text-accent-dark" aria-describedby="rv-limits"/><p id="rv-limits" class="mt-2 text-xs text-muted">Still {label}; input up to 20 MB; input and output up to 8,192 px per side and 24 megapixels.</p><p id="rv-file-info" class="mt-2 text-sm break-all" aria-live="polite"></p><button type="button" id="rv-clear" class="min-h-11 text-accent underline" disabled>Clear image</button></div>
+<fieldset id="rv-settings" disabled class="space-y-4 disabled:opacity-60"><legend class="text-xl font-bold">2. Choose the new size</legend>
+<div class="flex flex-wrap gap-4"><label class="inline-flex gap-2 items-center min-h-11"><input type="radio" name="rv-mode" value="pixels" checked/> Pixels</label><label class="inline-flex gap-2 items-center min-h-11"><input type="radio" name="rv-mode" value="percent"/> Percentage</label></div>
+<div id="rv-pixels" class="grid grid-cols-2 gap-3"><label class="min-w-0 text-sm font-semibold">Width (px)<input id="rv-width" type="number" min="1" max="8192" step="1" inputmode="numeric" class="mt-1 w-full min-h-11 rounded-lg border border-line p-3 block font-normal"/></label><label class="min-w-0 text-sm font-semibold">Height (px)<input id="rv-height" type="number" min="1" max="8192" step="1" inputmode="numeric" class="mt-1 w-full min-h-11 rounded-lg border border-line p-3 block font-normal"/></label><label class="col-span-2 inline-flex items-center gap-2 min-h-11"><input id="rv-lock" type="checkbox" checked disabled={enlarge}/> Keep aspect ratio{enlarge && ' (required)'}</label></div>
+<div id="rv-percents" hidden><label class="text-sm font-semibold">Size (%)<input id="rv-percent" type="number" min={enlarge ? 100.01 : 1} max="400" step="any" value={enlarge ? 200 : 50} class="mt-1 w-full min-h-11 rounded-lg border border-line p-3 block font-normal"/></label><p id="rv-percent-size" class="text-sm text-muted mt-2" aria-live="polite"></p></div>
+<p class="text-sm font-semibold" id="rv-output-label">Output: {enlarge ? 'same format as original' : label}</p>
+{variant !== 'png' && <div id="rv-quality-field"><label for="rv-quality" class="flex justify-between text-sm font-semibold">Quality <output id="rv-quality-value">90%</output></label><input id="rv-quality" type="range" min="10" max="100" value="90" class="w-full min-h-11 accent-accent"/><p class="text-xs text-muted">Higher quality may increase file size. This is an encoder setting, not a guaranteed file size.</p></div>}
+<p id="rv-format-note" class="text-xs text-muted"></p>
+<button id="rv-run" type="button" class="button min-h-11 w-full justify-center disabled:opacity-60">{verb} image</button></fieldset>
+<p id="rv-status" role="status" aria-live="polite" class="text-sm text-muted break-words"></p><p id="rv-error" role="alert" class="text-sm text-red-800 font-semibold break-words"></p>
+</div>
+<div class="card min-w-0"><h2 class="text-xl font-bold">3. Preview and download</h2><div class="grid sm:grid-cols-2 gap-3 mt-4"><div class="min-w-0"><h3 class="text-sm font-semibold mb-2">Original</h3><div class="rv-checker min-h-48 rounded-lg border border-line grid place-items-center overflow-hidden p-2"><img id="rv-original" alt="Original selected image" hidden class="block max-h-64 max-w-full object-contain"/><span id="rv-original-empty" class="text-sm text-muted text-center">Choose an image</span></div><p id="rv-original-stats" class="text-xs text-muted mt-2 break-words"></p></div><div class="min-w-0"><h3 class="text-sm font-semibold mb-2">{enlarge ? 'Enlarged' : 'Resized'}</h3><div class="rv-checker min-h-48 rounded-lg border border-line grid place-items-center overflow-hidden p-2"><img id="rv-result" alt={enlarge ? 'Enlarged image preview' : 'Resized image preview'} hidden class="block max-h-64 max-w-full object-contain"/><span id="rv-result-empty" class="text-sm text-muted text-center">{verb} to see the result</span></div><p id="rv-result-stats" class="text-xs text-muted mt-2 break-words"></p></div></div><button id="rv-download" type="button" class="button mt-5 w-full justify-center min-h-11 disabled:opacity-50" disabled>Download {enlarge ? 'enlarged' : 'resized'} image</button><p class="text-xs text-muted mt-3">The checkered preview helps show transparent areas. The downloaded image is a new copy; your original is unchanged.</p></div>
+</section>
+<article class="prose-local mt-12"><slot/><p>For a different input or output format, use the general <a href="/tools/image-tools/resize-image/">image resizer</a>. View <a href="/tools/image-tools/">all image tools</a>.</p></article>
+</div>
+</BaseLayout>
+<script>
+import { mountResizeVariant } from '../lib/resize-variant';
+const root = document.getElementById('resize-variant');
+if (root) mountResizeVariant(root);
+</script>
+<style>[hidden]{display:none!important}.rv-checker{background-color:#fff;background-image:conic-gradient(#e5ece9 25%,#fff 0 50%,#e5ece9 0 75%,#fff 0);background-size:18px 18px}</style>
+
+

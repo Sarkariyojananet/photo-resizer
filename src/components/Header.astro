@@ -1,4 +1,68 @@
 ---
-import { categories } from '../data/categories';
+import Icon from './Icon.astro';
+const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : Astro.url.pathname + '/';
+const categories = [
+ { label:'Image tools', href:'/tools/image-tools/', icon:'image' },
+ { label:'Convert', href:'/tools/convert/', icon:'convert' },
+ { label:'PDF tools', href:'/tools/pdf-tools/', icon:'pdf' },
+ { label:'Photo presets', href:'/tools/photo-presets/', icon:'id' },
+];
+const quickLinks = [
+ {label:'Resize image',href:'/tools/image-tools/resize-image/'},
+ {label:'Compress image',href:'/tools/image-tools/compress-image/'},
+ {label:'Background remover',href:'/tools/image-tools/background-removal/'},
+];
+const exact=(href:string)=>path===href;
+const active=(href:string)=>path.startsWith(href);
 ---
-<header class="border-b border-line bg-white"><div class="container-shell flex flex-wrap items-center justify-between gap-3 py-4"><a href="/" class="inline-flex items-center gap-2 font-bold text-xl tracking-tight"><span class="grid place-items-center rounded-lg bg-accent text-white w-9 h-9" aria-hidden="true"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6M8 16l8-8"/></svg></span>Photo Resizer</a><nav aria-label="Main navigation" class="flex items-center gap-2 flex-wrap text-sm font-medium"><a class="px-3 py-2 rounded-md hover:bg-mint" href="/#categories">Explore tools</a><a class="px-3 py-2 rounded-md hover:bg-mint" href="/guides/">Guides</a><a class="px-3 py-2 rounded-md hover:bg-mint" href="/about/">About</a></nav></div></header>
+<header class="site-header">
+  <div class="container-shell main-row">
+    <a href="/" class="brand" aria-label="Photo Resizer home" aria-current={exact('/') ? 'page' : undefined}>
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="7" width="20" height="18" rx="3"/><path d="M7 22l7-7 4 4 3-3 5 6M3 11V3h8M21 3h8v8M29 21v8h-8M11 29H3v-8"/><circle cx="21" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg></span>
+      <span class="brand-copy"><strong>Photo Resizer</strong><small>Everyday image tools</small></span>
+    </a>
+    <nav class="desktop-nav" aria-label="Main navigation">
+      {categories.map(item=><a class:list={['nav-link',active(item.href)&&'active-link']} href={item.href} aria-current={exact(item.href)?'page':undefined}><span class="nav-icon"><Icon name={item.icon}/></span>{item.label}</a>)}
+    </nav>
+    <div class="desktop-actions"><a class:list={['guide-link',active('/guides/')&&'active-link']} href="/guides/" aria-current={exact('/guides/')?'page':undefined}>Guides</a><a class="all-tools" href="/#categories">All tools <span aria-hidden="true">↗</span></a></div>
+    <details class="mobile-menu">
+      <summary><span class="menu-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span><span>Menu</span></summary>
+      <nav aria-label="Mobile navigation" class="mobile-panel">
+        <span class="mobile-label">Tool categories</span>
+        {categories.map(item=><a class:list={['mobile-link',active(item.href)&&'active-link']} href={item.href} aria-current={exact(item.href)?'page':undefined}><span class="nav-icon"><Icon name={item.icon}/></span>{item.label}{item.icon==='spark'&&<span class="beta">Beta</span>}<span class="mobile-arrow" aria-hidden="true">→</span></a>)}
+        <div class="mobile-extra"><a class="mobile-link" href="/guides/" aria-current={exact('/guides/')?'page':undefined}>Guides <span aria-hidden="true">→</span></a><a class="mobile-link" href="/about/" aria-current={exact('/about/')?'page':undefined}>About <span aria-hidden="true">→</span></a><a class="all-tools" href="/#categories">Explore all tools <span aria-hidden="true">↗</span></a></div>
+      </nav>
+    </details>
+  </div>
+  <div class="quick-strip"><div class="container-shell quick-row"><span class="quick-label"><span aria-hidden="true">✦</span> Quick access</span><nav class="quick-nav" aria-label="Popular tools">{quickLinks.map(item=><a class:list={['quick-link',exact(item.href)&&'quick-active']} href={item.href} aria-current={exact(item.href)?'page':undefined}>{item.label}</a>)}</nav><a href="/about/" class="about-link">About</a></div></div>
+</header>
+<style>
+.site-header{background:#fff;border-bottom:1px solid #d9e2df;position:relative;z-index:10}
+.main-row{display:flex;align-items:center;gap:18px;padding-block:15px;min-height:78px;position:relative}
+.brand{display:inline-flex;align-items:center;gap:10px;flex-shrink:0;text-decoration:none;color:#102c32}
+.brand-mark{display:grid;place-items:center;height:43px;width:43px;border-radius:13px;background:#12685e;color:#fff;box-shadow:0 4px 9px #12685e25}
+.brand-mark svg{width:27px;height:27px}.brand-copy{display:grid;gap:2px;line-height:1.1}.brand-copy strong{font-size:1.12rem;font-weight:800;letter-spacing:-.03em}.brand-copy small{font-weight:500;font-size:.68rem;color:#53676b}
+.desktop-nav{display:flex;align-items:center;justify-content:center;gap:3px;flex:1;min-width:0}
+.nav-link,.guide-link{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:10px 8px;border-radius:10px;font-size:.83rem;font-weight:650;line-height:1.25;min-height:44px;color:#385352;white-space:nowrap}
+.nav-link:hover,.guide-link:hover,.mobile-link:hover{background:#eff7f2;color:#0e5249}.active-link{background:#dff4e9!important;color:#0e5249!important}.nav-icon{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;color:#12685e}.nav-icon :global(svg){width:17px;height:17px}
+.beta{font-size:.63rem;color:#0e5249;font-weight:750;border-radius:5px;padding:3px 5px;background:#dff4e9}.active-link .beta{background:#fff}
+.desktop-actions{display:flex;align-items:center;gap:5px;flex-shrink:0}.all-tools{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:#12685e;color:white;font-weight:700;font-size:.83rem;padding:11px 12px;border-radius:10px;white-space:nowrap;text-decoration:none}
+.all-tools:hover{background:#0e5249}.mobile-menu{display:none}
+.quick-strip{background:#f0f6f1;border-top:1px solid #e1ebe3}.quick-row{display:flex;align-items:center;gap:12px;min-height:49px}.quick-label{display:flex;align-items:center;gap:6px;color:#326253;font-weight:750;font-size:.74rem;white-space:nowrap}.quick-label span{color:#12685e;font-size:.98rem}
+.quick-nav{display:flex;align-items:center;gap:6px;flex:1;min-width:0}.quick-link{display:inline-flex;align-items:center;padding:8px 11px;border-radius:8px;font-size:.78rem;font-weight:650;min-height:38px;color:#375d54;white-space:nowrap}.quick-link:hover,.quick-active{color:#0e5249;background:white;box-shadow:inset 0 0 0 1px #c9ded1}
+.about-link{color:#53676b;font-weight:650;font-size:.79rem;padding:8px 5px}.about-link:hover{text-decoration:underline}
+@media(max-width:1080px){.main-row{gap:10px}.nav-link{padding:9px 7px}.nav-icon :global(svg){width:15px;height:15px}.desktop-nav .beta{display:none}.brand-copy small{display:none}.brand-copy strong{font-size:1.05rem}}
+@media(max-width:930px){.main-row{min-height:72px;justify-content:space-between;padding-block:12px;flex-wrap:wrap}.desktop-nav,.desktop-actions{display:none}.brand-copy small{display:block}.mobile-menu{display:block}.mobile-menu summary{cursor:pointer;display:flex;gap:7px;align-items:center;border:1px solid #d5e0d9;background:#fff;border-radius:10px;min-height:44px;list-style:none;padding:9px 13px;color:#0e5249;font-size:.9rem;font-weight:700}.mobile-menu summary::-webkit-details-marker{display:none}.mobile-menu[open] summary{background:#dff4e9}.mobile-panel{position:absolute;top:calc(100% - 2px);right:0;width:min(360px,100%);max-height:calc(100vh - 90px);overflow:auto;border:1px solid #d2e1d8;border-radius:14px;margin-top:6px;padding:12px;background:#fff;box-shadow:0 12px 30px #102c321b;z-index:30}.mobile-label{display:block;color:#53676b;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:6px 12px}.mobile-link{min-height:44px;display:flex;align-items:center;gap:9px;padding:10px 12px;font-weight:650;color:#385352;border-radius:8px;font-size:.9rem}.mobile-arrow{margin-left:auto}.mobile-extra{border-top:1px solid #d9e2df;margin-top:9px;padding-top:8px}.mobile-extra .mobile-link{justify-content:space-between}.mobile-extra .all-tools{display:flex;margin-top:7px}.quick-row{gap:7px}.quick-link{padding:8px 9px}.quick-nav{gap:3px}.quick-label{font-size:.72rem}.about-link{display:none}}
+@media(max-width:600px){.main-row{min-height:65px;padding-block:11px}.brand-mark{width:39px;height:39px}.brand-copy strong{font-size:1.03rem}.brand-copy small{font-size:.62rem}.quick-row{gap:6px;min-height:48px}.quick-label{display:none}.quick-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.quick-link{justify-content:center;white-space:normal;line-height:1.2;min-height:40px;background:#fff;border:1px solid #d5e0d9;font-size:.79rem}.quick-active{background:#dff4e9}.mobile-panel{right:0;left:0;width:100%}}
+@media(prefers-reduced-motion:reduce){.site-header *{scroll-behavior:auto!important}}
+</style>
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('.mobile-menu');
+  if (menu) {
+    const summary = menu.querySelector('summary');
+    menu.addEventListener('keydown', (event) => { if (event.key === 'Escape' && menu.open) { menu.open = false; summary?.focus(); } });
+    document.addEventListener('click', (event) => { if (menu.open && event.target instanceof Node && !menu.contains(event.target)) menu.open = false; });
+    menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { menu.open = false; }));
+    const wide = window.matchMedia('(min-width: 931px)'); wide.addEventListener('change', (event) => {if(event.matches)menu.open=false;});
+  }
+</script>

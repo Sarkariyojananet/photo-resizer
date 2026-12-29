@@ -1,4 +1,91 @@
 ---
-import { categories } from '../data/categories';
+import Icon from './Icon.astro';
+const categories = [
+ { label:'Image tools', href:'/tools/image-tools/', icon:'image' },
+ { label:'Image conversion', href:'/tools/convert/', icon:'convert' },
+ { label:'PDF tools', href:'/tools/pdf-tools/', icon:'pdf' },
+ { label:'Exam & photo presets', href:'/tools/photo-presets/', icon:'id' },
+];
+const popular=[
+ {label:'Resize Image',href:'/tools/image-tools/resize-image/'},
+ {label:'Compress Image',href:'/tools/image-tools/compress-image/'},
+ {label:'Background Remover',href:'/tools/image-tools/background-removal/'}
+];
+const info=[
+ {label:'Image preparation guides',href:'/guides/'},
+ {label:'About us',href:'/about/'},
+ {label:'Contact',href:'/contact/'},
+ {label:'Editorial guidelines',href:'/editorial-guidelines/'}
+];
+const legal=[
+ {label:'Privacy policy',href:'/privacy/'},
+ {label:'Terms of use',href:'/terms/'},
+ {label:'Disclaimer',href:'/disclaimer/'}
+];
 ---
-<footer class="border-t border-line bg-white mt-16"><div class="container-shell py-10 grid gap-8 md:grid-cols-[1.4fr_1fr_1fr]"><div><a href="/" class="font-bold text-lg">Photo Resizer</a><p class="mt-3 text-sm text-muted max-w-75">A planned collection of straightforward image and document tools. This preview contains no live processing tools.</p></div><nav aria-label="Tool categories"><h2 class="font-semibold mb-3">Categories</h2><ul class="space-y-2 text-sm text-muted">{categories.map(c=><li><a href={'/tools/'+c.slug+'/'} class="hover:underline">{c.title}</a></li>)}</ul></nav><nav aria-label="Site information"><h2 class="font-semibold mb-3">Information</h2><ul class="space-y-2 text-sm text-muted">{[['About','about'],['Contact','contact'],['Privacy','privacy'],['Terms','terms'],['Disclaimer','disclaimer'],['Editorial guidelines','editorial-guidelines']].map(([label,slug])=><li><a href={'/'+slug+'/'} class="hover:underline">{label}</a></li>)}</ul></nav></div><div class="container-shell border-t border-line py-4 text-xs text-muted">Development preview · Not a launched service</div></footer>
+<footer class="site-footer">
+  <div class="footer-top">
+    <div class="container-shell footer-top-inner">
+      <div><p class="footer-kicker">Ready to edit?</p><h2>Get your photo ready in a few steps.</h2><p class="footer-sub">Choose a tool, make the change, and save a new copy.</p></div>
+      <div class="footer-actions"><a href="/tools/image-tools/resize-image/" class="footer-primary">Resize an image <span aria-hidden="true">→</span></a><a href="/tools/image-tools/compress-image/" class="footer-secondary">Compress an image <span aria-hidden="true">→</span></a></div>
+    </div>
+  </div>
+  <div class="footer-body">
+    <div class="container-shell">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="/" class="footer-brand-link" aria-label="Photo Resizer home">
+            <span class="footer-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="7" width="20" height="18" rx="3"/><path d="M7 22l7-7 4 4 3-3 5 6M3 11V3h8M21 3h8v8M29 21v8h-8M11 29H3v-8"/><circle cx="21" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg></span>
+            <span><strong>Photo Resizer</strong><small>Everyday image tools</small></span>
+          </a>
+          <p>Simple image and document tools for everyday tasks. Resize, crop and compress images in your browser, or remove a clear subject's background in your browser.</p>
+          <div class="footer-privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4m-4 5v2"/></svg><span>Current tools process images on your device.</span></div>
+        </div>
+        <nav aria-label="Footer tool categories" class="footer-group">
+          <h2>Categories</h2><ul>{categories.map(item=><li><a href={item.href}><span class="category-icon"><Icon name={item.icon}/></span>{item.label}</a></li>)}</ul>
+        </nav>
+        <nav aria-label="Footer popular tools" class="footer-group">
+          <h2>Popular tools</h2><ul>{popular.map(item=><li><a href={item.href}>{item.label}<span aria-hidden="true" class="link-arrow">↗</span></a></li>)}</ul>
+          <a href="/#categories" class="browse-all">Browse all tools <span aria-hidden="true">→</span></a>
+        </nav>
+        <nav aria-label="Footer information" class="footer-group">
+          <h2>Resources</h2><ul>{info.map(item=><li><a href={item.href}>{item.label}</a></li>)}</ul>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-status"><span class="status-dot" aria-hidden="true"></span>Development preview · Not a launched service</div>
+        <nav aria-label="Legal information" class="legal-links">{legal.map(item=><a href={item.href}>{item.label}</a>)}</nav>
+      </div>
+    </div>
+  </div>
+</footer>
+<style>
+.site-footer{margin-top:58px;background:#102c32;color:#f5faf6}
+.footer-top{background:#e6f1e9;border-top:1px solid #d3e2d7}
+.footer-top-inner{padding-block:30px;display:flex;justify-content:space-between;align-items:center;gap:24px}
+.footer-kicker{color:#12685e;font-size:.72rem;font-weight:750;letter-spacing:.1em;text-transform:uppercase}
+.footer-top h2{font-size:clamp(1.3rem,2.5vw,1.85rem);letter-spacing:-.03em;color:#102c32;font-weight:750;line-height:1.18;margin:5px 0 6px}
+.footer-sub{color:#53676b;line-height:1.5;font-size:.9rem}
+.footer-actions{display:flex;gap:10px;flex-shrink:0;flex-wrap:wrap}
+.footer-primary,.footer-secondary{display:inline-flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 15px;min-height:45px;border-radius:10px;font-size:.88rem;font-weight:700}
+.footer-primary{background:#12685e;color:white}.footer-primary:hover{background:#0e5249}
+.footer-secondary{background:#fff;color:#0e5249;border:1px solid #c1d7c9}.footer-secondary:hover{background:#dff4e9}
+.footer-body{background:#102c32}
+.footer-grid{display:grid;grid-template-columns:1.45fr 1fr 1fr .95fr;gap:28px;padding:38px 0 34px}
+.footer-brand-link{display:inline-flex;align-items:center;gap:11px;color:#fff}
+.footer-mark{display:grid;place-items:center;width:45px;height:45px;border-radius:13px;background:#12685e;color:#fff;border:1px solid #398b7c}
+.footer-mark svg{width:28px;height:28px}.footer-brand-link strong,.footer-brand-link small{display:block;line-height:1.15}.footer-brand-link strong{font-size:1.18rem;font-weight:800;letter-spacing:-.035em}.footer-brand-link small{color:#c0d9cd;font-size:.72rem;margin-top:4px}
+.footer-brand>p{font-size:.86rem;line-height:1.7;color:#c8dbd8;max-width:36ch;margin:15px 0}
+.footer-privacy{display:flex;align-items:flex-start;gap:9px;color:#dff4e9;font-size:.78rem;line-height:1.5;background:#1c3c3d;border:1px solid #335754;border-radius:9px;padding:10px 12px;max-width:32ch}
+.footer-privacy svg{width:17px;height:17px;flex-shrink:0;margin-top:2px;color:#a8dfbe}
+.footer-group h2{font-weight:750;font-size:.89rem;color:#fff;margin:8px 0 11px}.footer-group ul{margin:0;padding:0;list-style:none}
+.footer-group li{margin:1px 0}.footer-group li a{display:flex;align-items:center;gap:8px;color:#d0e1dc;font-size:.83rem;line-height:1.35;min-height:40px;padding:6px 0}
+.footer-group a:hover,.legal-links a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.category-icon{display:inline-flex;color:#a9d7c4;align-items:center;flex-shrink:0}.category-icon :global(svg){width:17px;height:17px}.link-arrow{color:#9fbdaf;margin-left:auto;display:inline-block;opacity:.75}
+.footer-beta{font-size:.63rem;font-weight:700;padding:3px 5px;border-radius:5px;background:#2b574c;color:#dcf4e3;white-space:nowrap}
+.browse-all{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:#c4e8d5;font-size:.82rem;margin-top:8px;padding:7px 0;min-height:40px}
+.footer-bottom{border-top:1px solid #315053;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 0 20px;flex-wrap:wrap}
+.footer-status{font-size:.76rem;color:#c1d6d0;display:flex;align-items:center;gap:8px}.status-dot{width:7px;height:7px;background:#95d4af;border-radius:50%;flex-shrink:0}.legal-links{display:flex;gap:16px;flex-wrap:wrap}.legal-links a{font-size:.76rem;color:#c1d6d0;padding:6px 0;min-height:32px;display:inline-flex;align-items:center}
+@media(max-width:900px){.footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}.footer-top-inner{align-items:flex-start;flex-direction:column;gap:16px}.footer-brand>p{max-width:48ch}.footer-group h2{margin-top:4px}}
+@media(max-width:540px){.site-footer{margin-top:38px}.footer-top-inner{padding-block:24px}.footer-actions{width:100%;gap:8px}.footer-actions>a{flex:1 1 100%}.footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px;padding:28px 0}.footer-brand{grid-column:1 / -1}.footer-brand>p{max-width:100%}.footer-group li a{min-height:44px;font-size:.8rem;flex-wrap:wrap}.footer-group h2{font-size:.86rem}.footer-bottom{align-items:flex-start;flex-direction:column;gap:8px}.legal-links{gap:13px}.legal-links a{min-height:44px}.link-arrow{display:none}}
+</style>

@@ -1,0 +1,9 @@
+MODNet portrait matting, ZHKKKe/MODNet (AAAI 2022)
+Upstream: https://github.com/ZHKKKe/MODNet
+ONNX conversion: Xenova/modnet, https://huggingface.co/Xenova/modnet
+Revision: 7aaa8a27c987ae9452a60443a7afeb6b2a52843a
+Artifact: onnx/model_quantized.onnx (6,632,188 bytes), SHA-256 92e49898c3e05a6d7a944fc67a8cb87c4aad754ffb6ebd949528c7d1105fee3a
+Published LFS SHA-256 verified against repository API.
+Apache License 2.0: see LICENSE-MODNET.txt. Model weights are not modified.
+ONNX Runtime Web 1.31.1, Microsoft Corporation; MIT license, see LICENSE-ONNXRUNTIME.txt. Runtime assets copied unmodified from official npm package.
+The Photo Resizer browser integration uses a 512x512 aspect-preserving padded model input, RGB normalization to [-1,1] and applies the predicted alpha mask to the original.

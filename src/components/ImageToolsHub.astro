@@ -1,0 +1,102 @@
+---
+import { imageTools } from '../data/image-tools';
+const available = imageTools.filter(t => t.status === 'available');
+const featuredTools = available.filter(t=>['resize-image','compress-image','background-removal'].includes(t.slug));
+const sections = [
+ { id:'resize', label:'Resize & enlarge', detail:'Fit a photo to a new width or height, or prepare a set of consistently sized images.', slugs:['resize-image','bulk-resize','image-enlarger','resize-jpg','resize-png','resize-webp'] },
+ { id:'compress', label:'Compress images', detail:'Reduce file size for forms, websites or messages. Check the actual bytes before sending.', slugs:['compress-image','compress-jpeg','png-compressor','gif-compressor'] },
+ { id:'crop', label:'Crop, rotate & flip', detail:'Change the framing and orientation without stretching the subject.', slugs:['crop-image','rotate-image','flip-image','crop-jpg','crop-png','crop-webp'] },
+ { id:'create', label:'Creative image tools', detail:'Remove a subject background, find a color or compose photos.', slugs:['background-removal','color-picker','collage-maker'] }
+];
+const icons: Record<string,string> = {
+ 'resize-image':'M4 10V4h6m4 16h6v-6M4 4l6 6m10 10-6-6M7 17l-3 3m13-13 3-3',
+ 'bulk-resize':'M5 7h13v13H5z M8 4h13v13 M8 16l3-3 3 2 3-4',
+ 'image-enlarger':'M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6M9 15l6-6m-5 0h5v5',
+ 'compress-image':'M5 5l5 5M19 5l-5 5M5 19l5-5m9 5-5-5M6 10h4V6m4 0v4h4M6 14h4v4m4 0v-4h4',
+ 'crop-image':'M7 3v14h14M3 7h14v14',
+ 'rotate-image':'M5 8a8 8 0 1 1-1 8M5 3v5h5',
+ 'flip-image':'M12 3v18M9 6l-6 12h6zm6 0 6 12h-6z',
+ 'color-picker':'M18 4l2 2-3 3-2-2M15 7l2 2L8 18l-4 2 2-4 9-9M13 7l4 4',
+ 'collage-maker':'M4 4h16v16H4zM12 4v16M12 12h8',
+ 'background-removal':'M4 4h16v16H4zM8 16h8M12 7a3 3 0 1 0 0 6a3 3 0 1 0 0-6M7 20v-2c0-5 10-5 10 0v2',
+};
+function iconFor(slug:string) {return icons[slug] || (slug.startsWith('resize-') ? icons['resize-image'] : slug.startsWith('crop-') ? icons['crop-image'] : icons['compress-image']);}
+const group = (slugs:string[]) => slugs.flatMap(slug => imageTools.filter(t=>t.slug===slug));
+const href = (slug:string) => '/tools/image-tools/' + slug + '/';
+const formatLabel = (slug:string) => /jpg|jpeg/.test(slug)?'JPG / JPEG':/png/.test(slug)?'PNG':/webp/.test(slug)?'WebP':/gif/.test(slug)?'GIF':'';
+const faqs = [
+ {q:'What is the difference between resizing and compressing an image?',a:'Resizing changes the dimensions in pixels. Compression changes the amount of storage used. A photo can keep the same width and height but take up fewer bytes when re-encoded.'},
+ {q:'Can I reduce an image to 20 KB, 50 KB or 100 KB?',a:'The Image Compressor has target-size settings for 20, 50, 100 and 200 KB, plus a custom target. It attempts to reach or stay under the target and shows the actual size. Some images need smaller dimensions or lower quality; the target is not an exact-size guarantee.'},
+ {q:'Which image formats are supported today?',a:'The general resize, compression and background removal tools accept still JPEG, PNG and WebP. Dedicated format tools accept their named file format. Animated GIF is supported by the separate GIF Compressor; animated PNG and WebP are not supported by the still-image tools. Background removal supports clear subjects and human portraits, at most 4,096 pixels per side and 12 megapixels. See each tool for its own limits.'},
+ {q:'Do I need to upload my photos to a server?',a:'No. The available image tools process your selected files in your browser. Background Remover downloads its model and runtime only when you start processing. Your original remains unchanged; download a new copy when the result looks right.'},
+ {q:'How do I choose the right tool?',a:'Use resizing for a required width or height, compression for a maximum file size, and Background Remover to make the background of a clear subject transparent. Cropping removes edges and changes framing. Rotate, flip and other marked tools are planned; use the available badges to identify tools you can run today.'}
+];
+---
+<div class="image-hub container-shell">
+  <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Image tools</span></nav>
+  <section class="hero">
+    <div>
+      <p class="eyebrow">PHOTO RESIZER · IMAGE TOOLS</p>
+      <h1>Image tools for every photo.</h1>
+      <p class="intro">Resize images, reduce large files or remove an image background. Get photos ready for websites, messages and application forms.</p>
+      <div class="hero-actions"><a href={href('resize-image')} class="button">Resize an image <span aria-hidden="true">→</span></a><a href={href('compress-image')} class="secondary">Compress an image <span aria-hidden="true">→</span></a></div>
+      <div class="trust-row"><span><i>✓</i> Browser-based processing</span><span><i>✓</i> No account required</span><span><i>✓</i> Keep your original</span></div>
+    </div>
+    <div class="visual" aria-hidden="true">
+      <svg viewBox="0 0 330 208" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="17" y="17" width="190" height="145" rx="14" fill="#fff" stroke="#bccfc8"/>
+        <path d="M28 34h168v111H28z" fill="#dce9e2"/><circle cx="160" cy="61" r="17" fill="#f5ba69"/>
+        <path d="M28 145V112l44-48 61 62 22-22 41 32v9z" fill="#479083"/>
+        <path d="M28 145v-12l58-54 62 66z" fill="#21665e"/>
+        <path d="M10 51V10h41m119 0h44v41M10 128v42h41m119 0h44v-42" stroke="#12685e" stroke-width="3" stroke-linecap="round"/>
+        <rect x="141" y="103" width="169" height="88" rx="13" fill="#102c32"/>
+        <rect x="157" y="119" width="79" height="55" rx="6" fill="#c6e6d9"/>
+        <path d="M160 167l22-23 17 18 13-12 21 20H160z" fill="#459380"/>
+        <path d="M251 134h41m-41 13h32m-32 13h21" stroke="#e6f2ed" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="292" cy="176" r="12" fill="#dff4e9"/><path d="m286 176 4 4 7-8" stroke="#12685e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="visual-caption"><span>Resize · Reduce · Refine</span><span>JPG • PNG • WebP</span></div>
+    </div>
+  </section>
+  <div class="jump-box"><div><strong>{imageTools.length} tools in this collection</strong><small>{available.length} available now. {imageTools.length-available.length} planned.</small></div><nav aria-label="Image tool categories">{sections.map(section=><a href={'#'+section.id}>{section.label}</a>)}</nav></div>
+  <section class="ready" aria-labelledby="ready-title">
+    <div class="section-head"><div><p class="eyebrow">Start here</p><h2 id="ready-title">Popular image tools</h2></div><p>Use a working tool in your browser today.</p></div>
+    <div class="featured-grid">
+      {featuredTools.map(tool=><article class="featured">
+        <div class="feature-top"><span class="tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={iconFor(tool.slug)}/></svg></span><span class="available-badge">● Available now</span></div>
+        <h3>{tool.title}</h3>
+        <p>{tool.description}</p>
+        <div class="feature-tags">{(tool.slug==='resize-image'?['Exact pixels','Percentage','Aspect ratio']:tool.slug==='compress-image'?['20 / 50 / 100 / 200 KB','Custom target','Quality control']:['People, pets, objects','Transparent PNG','No photo upload']).map(tag=><span>{tag}</span>)}</div>
+        <a class="feature-link" href={href(tool.slug)}>Open {tool.title}<span aria-hidden="true">↗</span></a>
+      </article>)}
+    </div>
+  </section>
+  <section aria-labelledby="browse-title" class="browse">
+    <div class="section-head"><div><p class="eyebrow">Browse by task</p><h2 id="browse-title">All image tools</h2></div><p>See the full collection and upcoming tools.</p></div>
+    {sections.map(section=><section id={section.id} class="group" aria-labelledby={section.id+'-title'}>
+        <div class="group-head"><div><h3 id={section.id+'-title'}>{section.label}</h3><p>{section.detail}</p></div><span class="count-chip">{section.slugs.length} tools</span></div>
+        <div class="tool-grid">{group(section.slugs).map(tool=><article class:list={['tool-card',tool.status==='available'&&'tool-live']}>
+          <div class="card-head"><span class="tool-icon mini"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={iconFor(tool.slug)}/></svg></span><span class:list={['status',tool.status==='available'?'live':'']}>{tool.status==='available'?'Available':'Planned'}</span></div>
+          <h4>{tool.title}</h4><p>{tool.description}</p>{formatLabel(tool.slug)&&<span class="format">{formatLabel(tool.slug)}</span>}
+          <a class="card-cta" href={href(tool.slug)} aria-label={(tool.status==='available'?'Open ':'View plan for ')+tool.title}>{tool.status==='available'?'Open tool':'View plan'}<span aria-hidden="true">→</span></a>
+        </article>)}</div>
+    </section>)}
+  </section>
+  <section class="helper" aria-labelledby="helper-title">
+    <div class="section-head"><div><p class="eyebrow">Find the right tool</p><h2 id="helper-title">What do you need to change?</h2></div></div>
+    <div class="choice-grid"><article><span class="step-no">01</span><h3>Make the dimensions fit</h3><p>A 1200 × 800 photo resized to 600 × 400 stays in the same 3:2 shape. Use Resize Image for pixel requirements.</p><a href={href('resize-image')}>Resize a photo →</a></article><article><span class="step-no">02</span><h3>Make the file smaller</h3><p>When an application asks for a maximum file size, use compression and compare the actual output KB before submitting.</p><a href={href('compress-image')}>Compress a photo →</a></article><article><span class="step-no">03</span><h3>Change the framing</h3><p>If the image needs a square crop, removing edges avoids stretching a landscape photo. Use the dedicated crop tool to choose the rectangle and review its actual dimensions.</p><a href={href('crop-image')}>Crop a photo →</a></article></div>
+    <div class="tip"><strong>Tip:</strong> Keep an original copy of important photos. Repeated JPEG encoding or resizing can lose detail, even when the new file looks similar. <a href="/guides/">Read our image preparation guides.</a></div>
+  </section>
+  <section class="faq" aria-labelledby="faq-title"><div class="section-head"><div><p class="eyebrow">Common questions</p><h2 id="faq-title">Image tools FAQ</h2></div></div><div class="faq-grid">{faqs.map(faq=><details><summary>{faq.q}</summary><p>{faq.a}</p></details>)}</div></section>
+  <section class="related"><div><p class="eyebrow">Explore more</p><h2>Other photo tasks</h2><p>Find the related category for format conversion, application photos or documents.</p></div><div class="related-nav"><a href="/tools/convert/">Image conversion →</a><a href="/tools/photo-presets/">Photo presets →</a><a href="/tools/pdf-tools/">PDF tools →</a></div></section>
+</div>
+<style>
+.image-hub{padding-block:28px 64px}.crumb{display:flex;flex-wrap:wrap;gap:10px;color:var(--color-muted);font-size:.875rem;margin-bottom:22px}.crumb a{text-decoration:underline}
+.hero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:36px;align-items:center;padding:36px 40px;border:1px solid #d9e2df;border-radius:24px;background:linear-gradient(120deg,#fff 30%,#eff7f2 100%)}.hero h1{font-size:clamp(2.1rem,4.8vw,3.5rem);font-weight:800;line-height:1.07;letter-spacing:-.055em;margin:14px 0 16px;max-width:14ch}.intro{font-size:1.11rem;line-height:1.7;color:#465d60;max-width:58ch}.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}.secondary{display:inline-flex;gap:10px;align-items:center;border:1px solid #bfd4cc;padding:.8rem 1rem;border-radius:10px;background:#fff;font-weight:650;color:var(--color-accent-dark)}.secondary:hover{background:#edf7f0}.trust-row{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:25px;font-size:.8rem;font-weight:650;color:#365b54}.trust-row i{font-style:normal;color:#12685e}.visual{padding:22px;border-radius:20px;border:1px solid #ccded5;background:#e3eee7}.visual svg{display:block;width:100%;height:auto}.visual-caption{display:flex;justify-content:space-between;flex-wrap:wrap;gap:9px;margin-top:15px;font-size:.76rem;color:#375d54;font-weight:700}
+.jump-box{margin:20px 0 0;display:flex;justify-content:space-between;align-items:center;gap:15px;padding:17px 20px;border:1px solid #d9e2df;border-radius:16px;background:white}.jump-box strong,.jump-box small{display:block}.jump-box small{color:var(--color-muted);margin-top:3px}.jump-box nav{display:flex;flex-wrap:wrap;gap:8px}.jump-box nav a{padding:10px 12px;border:1px solid #d9e2df;border-radius:10px;color:var(--color-accent-dark);font-size:.85rem;font-weight:650;line-height:1.35}.jump-box nav a:hover{background:var(--color-mint)}
+.ready,.browse,.helper,.faq{margin-top:44px}.section-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-end;margin-bottom:18px}.section-head h2,.related h2{font-size:clamp(1.6rem,2.8vw,2.15rem);font-weight:750;line-height:1.2;letter-spacing:-.025em;margin-top:4px}.section-head>p,.related p:not(.eyebrow){color:var(--color-muted);font-size:.95rem;max-width:44ch}.featured-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.featured{padding:24px;border:1px solid #bad4c9;background:#fff;border-radius:18px;display:flex;flex-direction:column}.feature-top,.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.tool-icon{width:52px;height:52px;background:#dff4e9;border-radius:13px;display:grid;place-items:center;color:#12685e;flex-shrink:0}.tool-icon svg{width:28px;height:28px}.available-badge,.status,.count-chip,.format{font-size:.75rem;font-weight:700;border-radius:999px;padding:6px 9px;line-height:1.2;white-space:nowrap}.available-badge,.status.live{background:#dff4e9;color:#0e5249}.featured h3{font-size:1.55rem;font-weight:750;margin:16px 0 6px}.featured p,.tool-card p,.choice-grid p{color:var(--color-muted);line-height:1.58}.feature-tags{display:flex;flex-wrap:wrap;gap:7px;margin:18px 0}.feature-tags span{border:1px solid #d9e2df;border-radius:8px;padding:6px 8px;font-size:.75rem;color:#49645d}.feature-link{margin-top:auto;padding:13px 15px;display:flex;justify-content:space-between;background:#12685e;border-radius:10px;color:white;font-weight:700}.feature-link:hover{background:#0e5249}
+.group{padding:25px 0 12px;border-top:1px solid #d9e2df;scroll-margin-top:22px;margin-top:14px}.group-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:17px}.group-head h3{font-size:1.3rem;font-weight:750;line-height:1.25}.group-head p{color:var(--color-muted);margin-top:6px;line-height:1.5}.count-chip{background:#e6efe9;color:#315d51}.tool-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.tool-card{display:flex;flex-direction:column;border:1px solid #d9e2df;border-radius:15px;background:white;padding:18px;min-width:0}.tool-card:hover{border-color:#a6c6b8}.tool-live{border-color:#bad4c9}.mini{height:42px;width:42px;border-radius:10px}.mini svg{width:23px;height:23px}.status{color:#53676b;background:#edf1ee}.tool-card h4{font-size:1.05rem;font-weight:750;margin:14px 0 6px}.tool-card p{font-size:.87rem;margin-bottom:14px;flex:1}.format{align-self:flex-start;color:#476c60;background:#f0f6f0;margin-bottom:9px}.card-cta{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0 1px;color:var(--color-accent-dark);font-size:.9rem;font-weight:700;border-top:1px solid #e8eee9;min-height:44px}.card-cta:hover{text-decoration:underline}
+.choice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.choice-grid article{background:#eaf3ed;border:1px solid #d4e2da;border-radius:15px;padding:20px}.step-no{font-size:.78rem;color:#426a5e;font-weight:750}.choice-grid h3{font-size:1.1rem;font-weight:700;margin:8px 0}.choice-grid p{font-size:.9rem}.choice-grid a,.tip a{display:inline-block;color:var(--color-accent-dark);font-weight:650;text-decoration:underline;margin-top:9px}.tip{margin-top:14px;border-left:4px solid #12685e;padding:13px 17px;background:#fff;line-height:1.55;color:#465d60}.tip a{margin-top:0}.faq-grid{display:grid;gap:9px}.faq details{border:1px solid #d9e2df;background:white;border-radius:12px;padding:0 18px}.faq summary{padding:16px 24px 16px 0;font-weight:650;cursor:pointer;min-height:44px}.faq details p{padding-bottom:17px;color:var(--color-muted);line-height:1.65;max-width:75ch}.related{margin-top:36px;border:1px solid #bfd4cc;border-radius:18px;background:#fff;padding:24px;display:flex;justify-content:space-between;gap:20px;align-items:center}.related-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.related-nav a{padding:11px 13px;border:1px solid #d9e2df;border-radius:10px;color:var(--color-accent-dark);font-weight:650;font-size:.86rem;min-height:44px}.related-nav a:hover{background:#eaf3ed}
+@media(max-width:850px){.featured-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:1fr 0.8fr;gap:20px;padding:26px}.jump-box{align-items:flex-start;flex-direction:column}.tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.related{align-items:flex-start;flex-direction:column}}
+@media(max-width:600px){.image-hub{padding-top:18px}.hero{grid-template-columns:1fr;padding:23px 18px;border-radius:20px}.hero h1{max-width:14ch}.visual{max-width:350px;padding:12px}.hero-actions>a{flex:1 1 100%;justify-content:space-between}.section-head{align-items:flex-start;flex-direction:column;gap:5px}.featured-grid,.tool-grid,.choice-grid{grid-template-columns:1fr}.featured{padding:19px}.section-head h2{font-size:1.65rem}.jump-box{padding:14px}.jump-box nav a{font-size:.78rem;min-height:44px}.group-head{gap:7px}.related{padding:18px}.related-nav{width:100%;grid-template-columns:1fr}.ready,.browse,.helper,.faq{margin-top:32px}.group-head h3{font-size:1.15rem}}
+</style>

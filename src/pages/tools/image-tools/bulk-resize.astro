@@ -1,0 +1,85 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Bulk Image Resizer – Resize Multiple Photos Together" description="Batch resize JPG, PNG and WebP images by pixel dimensions or percentage. Keep their aspect ratios, review each result and download files or a ZIP.">
+  <div class="container-shell py-10 md:py-14">
+    <nav aria-label="Breadcrumb" class="text-sm text-muted"><a class="underline" href="/">Home</a> / <a class="underline" href="/tools/image-tools/">Image tools</a> / Bulk image resizer</nav>
+    <h1 class="text-4xl md:text-5xl font-bold tracking-tight mt-6">Bulk Image Resizer</h1>
+    <p class="text-lg text-muted mt-3 max-w-3xl">Resize multiple images with one set of dimensions or a percentage. Each photo keeps its own proportions by default. Compare the results and download any resized image, or collect the successful files in a ZIP.</p>
+
+    <section class="mt-8 grid lg:grid-cols-[.85fr_1.15fr] gap-5 items-start" aria-label="Bulk image resizer">
+      <div class="card min-w-0 space-y-5">
+        <div>
+          <h2 class="text-xl font-bold">1. Choose images</h2>
+          <label for="bulk-files" class="mt-3 block font-semibold text-sm">Image files</label>
+          <input id="bulk-files" type="file" multiple accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" class="w-full min-w-0 mt-2 rounded-lg border border-line p-3 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-mint file:px-3 file:py-2 file:font-semibold file:text-accent-dark" aria-describedby="bulk-limits"/>
+          <p id="bulk-limits" class="mt-2 text-sm text-muted">Up to 12 still JPG, PNG or WebP images, 60 MB total. Each file: 20 MB, 8,192 px per side and 24 megapixels. Choosing new files replaces the batch.</p>
+          <button id="bulk-clear" type="button" class="mt-3 min-h-11 rounded-lg border border-line px-3 py-2 text-sm font-semibold text-accent-dark disabled:opacity-50" disabled>Clear selected images</button>
+        </div>
+        <fieldset id="bulk-settings" disabled class="space-y-4 disabled:opacity-60">
+          <legend class="text-xl font-bold">2. Set a size for the batch</legend>
+          <div class="flex flex-wrap gap-x-5 gap-y-1">
+            <label class="inline-flex gap-2 items-center min-h-11"><input type="radio" name="bulk-mode" value="pixels" checked/> Pixels</label>
+            <label class="inline-flex gap-2 items-center min-h-11"><input type="radio" name="bulk-mode" value="percent"/> Percentage</label>
+          </div>
+          <div id="bulk-pixel-fields" class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <label class="text-sm font-semibold min-w-0">Width (px)<input id="bulk-width" type="number" min="1" max="8192" step="1" inputmode="numeric" value="1200" class="mt-1 w-full min-h-11 rounded-lg border border-line p-3 block font-normal"/></label>
+              <label class="text-sm font-semibold min-w-0">Height (px)<input id="bulk-height" type="number" min="1" max="8192" step="1" inputmode="numeric" value="1200" class="mt-1 w-full min-h-11 rounded-lg border border-line p-3 block font-normal"/></label>
+            </div>
+            <label class="flex items-start gap-2 min-h-11 text-sm"><input id="bulk-stretch" type="checkbox" class="mt-1"/> <span><strong>Stretch to exact dimensions</strong><br/><span class="text-muted">Off by default. Matching the exact width and height can distort an image.</span></span></label>
+            <div id="bulk-upscale-field"><label class="flex gap-2 items-center min-h-11 text-sm"><input id="bulk-upscale" type="checkbox"/> Allow smaller images to enlarge to fit</label></div>
+            <p id="bulk-fit-note" class="text-sm text-muted">Fit inside the width and height without cropping, stretching or enlarging smaller images.</p>
+          </div>
+          <div id="bulk-percent-fields" hidden>
+            <label class="block text-sm font-semibold">Size (%)<input id="bulk-percent" type="number" min="1" max="400" step="any" inputmode="decimal" value="50" class="mt-1 w-full min-h-11 rounded-lg border border-line p-3 block font-normal"/></label>
+            <p class="mt-2 text-sm text-muted">Applied to each original image. Values above 100% enlarge the image, not its original detail.</p>
+          </div>
+          <label class="block text-sm font-semibold">Output format<select id="bulk-format" class="mt-1 w-full min-h-11 rounded-lg border border-line p-3 font-normal"><option value="same">Same as each original</option><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></label>
+          <div id="bulk-quality-field"><label for="bulk-quality" class="flex justify-between text-sm font-semibold">JPG / WebP quality <output id="bulk-quality-value">90%</output></label><input id="bulk-quality" type="range" min="10" max="100" value="90" class="w-full min-h-11 accent-accent"/><p class="text-xs text-muted">Quality is ignored for PNG. The actual file size depends on the image and format.</p></div>
+          <p class="text-sm text-muted">JPG replaces transparent areas with white. PNG and WebP can keep transparency. Output is newly encoded.</p>
+          <button id="bulk-run" type="button" class="button min-h-11 w-full justify-center disabled:opacity-60" disabled>Resize images</button>
+        </fieldset>
+        <button id="bulk-cancel" type="button" class="min-h-11 w-full rounded-lg border border-line px-3 py-2 text-sm font-semibold text-accent-dark disabled:opacity-45" disabled>Cancel current task</button>
+        <p id="bulk-status" class="text-sm text-muted break-words" role="status" aria-live="polite">Choose images to begin.</p>
+        <p id="bulk-error" class="text-sm text-red-800 font-semibold break-words" role="alert"></p>
+      </div>
+
+      <div class="card min-w-0">
+        <h2 class="text-xl font-bold">3. Review and download</h2>
+        <p class="text-sm text-muted mt-2">Original dimensions and real output dimensions and sizes appear below. A small preview comes from each encoded output file.</p>
+        <p id="bulk-empty" class="mt-4 rounded-lg border border-line bg-paper p-5 text-center text-sm text-muted">No images selected yet.</p>
+        <ul id="bulk-results" class="mt-4 space-y-3" aria-label="Batch images and results"></ul>
+        <button id="bulk-zip" type="button" class="button mt-5 min-h-11 w-full justify-center disabled:opacity-50" disabled>Download all successful images (ZIP)</button>
+        <p class="text-xs text-muted mt-2">Output is limited to 20 MB each and 64 MB in total. The ZIP bundles successful images as-is; it doesn't recompress them. All processing and downloads happen in this browser.</p>
+      </div>
+    </section>
+
+    <article class="prose-local mt-12">
+      <h2>How to batch resize photos</h2>
+      <ol class="list-decimal pl-6 space-y-2">
+        <li>Choose your image files. You can mix still JPG, PNG and WebP files.</li>
+        <li>Enter a bounding width and height, or choose a percentage for every image.</li>
+        <li>Keep stretching off unless you specifically need the exact dimensions and accept distortion. Set the format and quality, then resize the batch.</li>
+        <li>Check each result and any error messages. Download selected outputs individually, or package the successful images in a ZIP.</li>
+      </ol>
+      <h2>Fit different shapes inside the same pixel box</h2>
+      <p>Suppose your website calls for images no wider or taller than 600 px. A 1,200 × 800 landscape photo becomes 600 × 400 px; an 800 × 1,200 portrait becomes 400 × 600 px. Both fit the same 600 × 600 box without squeezing or cropping. A 300 × 200 image stays at that size unless you enable enlargement.</p>
+      <h2>Example from a tested mixed batch</h2><p>In a Chrome test, a 1,200 × 800 PNG and an 800 × 1,200 JPG were resized to fit within 600 × 600 pixels. The downloads measured 600 × 400 and 400 × 600 respectively. A smaller 300 × 200 WebP remained unchanged in dimensions with enlargement disabled. The ZIP contained the successful outputs, each with the same bytes as its individual download.</p><h2>When to use percentage mode instead</h2>
+      <p>If you want every image to be half its original dimensions, choose 50%. A 1,200 × 800 image becomes 600 × 400 and a 400 × 300 image becomes 200 × 150. The setting preserves each shape but does not make every output the same size. Small dimensions are rounded to whole pixels.</p>
+      <h2>What happens when an image fails?</h2>
+      <p>The tool processes one image at a time to limit memory use. A damaged, animated, unsupported or oversized file gets its own error rather than blocking other valid images in the accepted batch. If an output exceeds a byte or pixel limit, reduce its dimensions or try a suitable lossy format. You can cancel, retain results already finished, then run the batch again with different settings. Changing the files or settings clears old results.</p>
+      <h2>Frequently asked questions</h2>
+      <h3 class="font-semibold">Will batch resizing preserve every photo's proportions?</h3><p>Yes, in fit and percentage modes, apart from rounding to whole pixels. Stretching to an exact rectangle is optional and may distort a photo. There is no automatic crop or padding.</p>
+      <h3 class="font-semibold">Can I resize many photos to the same file size in KB?</h3><p>No. Bulk resizing sets dimensions, not encoded bytes. For a specific byte target, use the <a href="/tools/image-tools/compress-image/">Compress Image tool</a> on an individual image and check the downloaded size.</p>
+      <h3 class="font-semibold">What if two original filenames are the same?</h3><p>Output filenames are made unique before downloading. For example, two files named photo.jpg can become photo-resized.jpg and photo-resized-2.jpg. The ZIP contains only successful results, with those names.</p>
+      <h3 class="font-semibold">Are my images or metadata uploaded?</h3><p>No selected image is uploaded to a server by this tool. Browser decoding, resizing, encoding and the ZIP happen on your device. Original files remain unchanged; resized copies are newly encoded and do not retain original EXIF or other metadata. Check orientation and visual quality before using the result.</p>
+      <h3 class="font-semibold">Will enlarging a batch improve low-resolution images?</h3><p>Increasing dimensions adds interpolated pixels, not details that were missing from the original. Review enlarged images at their intended display size.</p>
+      <p>For a single photo, use the <a href="/tools/image-tools/resize-image/">Image Resizer</a>. Browse the <a href="/tools/image-tools/">image tools</a> for other preparation tasks.</p>
+    </article>
+  </div>
+</BaseLayout>
+<script>
+  import '../../../lib/bulk-resize-controller.ts';
+</script>
+<style>[hidden]{display:none!important;}</style>
