@@ -32,11 +32,11 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 <button id="cm-run" type="button" class="button min-h-11 w-full justify-center disabled:opacity-50" disabled>Create collage</button>
 </fieldset>
 <button id="cm-cancel" type="button" class="min-h-11 w-full rounded-lg border border-line px-3 py-2 text-sm font-semibold text-accent-dark disabled:opacity-50" disabled>Cancel current task</button>
-<p id="cm-status" role="status" aria-live="polite" class="text-sm text-muted break-words">Choose two or four photos.</p><p id="cm-error" role="alert" class="text-sm text-red-800 font-semibold break-words"></p>
+<p id="cm-status" role="status" aria-live="polite" class="text-sm text-muted wrap-break-word">Choose two or four photos.</p><p id="cm-error" role="alert" class="text-sm text-red-800 font-semibold wrap-break-word"></p>
 </div>
 <div class="card min-w-0"><h2 class="text-xl font-bold">3. Preview and download</h2><p class="text-sm text-muted mt-2">Review the actual encoded collage. Change the layout, fit, spacing or photo order to create a different result.</p>
-<div class="checker mt-4 min-h-56 rounded-xl border border-line grid place-items-center overflow-hidden p-3"><img id="cm-preview" class="max-h-[550px] max-w-full object-contain block" alt="Generated photo collage preview" hidden/><p id="cm-empty" class="text-sm text-muted text-center">Create a collage to preview your photos here.</p></div>
-<p id="cm-stats" class="mt-4 font-semibold text-sm break-words" aria-live="polite"></p><button type="button" id="cm-download" class="button min-h-11 mt-5 w-full justify-center disabled:opacity-50" disabled>Download collage</button>
+<div class="checker mt-4 min-h-56 rounded-xl border border-line grid place-items-center overflow-hidden p-3"><img id="cm-preview" class="max-h-137.5 max-w-full object-contain block" alt="Generated photo collage preview" hidden/><p id="cm-empty" class="text-sm text-muted text-center">Create a collage to preview your photos here.</p></div>
+<p id="cm-stats" class="mt-4 font-semibold text-sm wrap-break-word" aria-live="polite"></p><button type="button" id="cm-download" class="button min-h-11 mt-5 w-full justify-center disabled:opacity-50" disabled>Download collage</button>
 <p class="text-xs text-muted mt-3">The preview checkerboard indicates transparent areas. The downloaded file is newly encoded and does not retain source photo metadata.</p>
 </div>
 </section>

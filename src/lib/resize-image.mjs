@@ -60,4 +60,10 @@ export function sanitizeBaseName(original,maxLen=80){
   .replace(/^[-. ]+|[. ]+$/g,'');
  return Array.from(clean).slice(0,maxLen).map(char=>char.length===1&&char.charCodeAt(0)>=0xd800&&char.charCodeAt(0)<=0xdfff?'_':char).join('')||'image';
 }
+export function safeOutputBase(original,maxLen=80,reservedPrefix='_'){
+ const base=sanitizeBaseName(original,maxLen).replace(/[\u061c\u200e\u200f]/g,'_').replace(/[. ]+$/g,'')||'image';
+ const prefix=base.split('.')[0].trim();
+ const reserved=/^(?:CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³]|CONIN\$|CONOUT\$)$/i.test(prefix);
+ return reserved?reservedPrefix+base:base;
+}
 export function outputName(name,type,suffix='resized'){const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[type];if(!ext)throw Error('Unknown output file format.');const safeSuffix=String(suffix).replace(/[^a-z0-9-]/gi,'')||'resized';return sanitizeBaseName(name,100)+'-'+safeSuffix+'.'+ext;}

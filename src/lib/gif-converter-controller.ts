@@ -59,5 +59,5 @@ button('run').addEventListener('click',()=>{
  finally{if(canvas){canvas.width=0;canvas.height=0;}}
 });
 button('download').addEventListener('click',()=>{if(!resultUrl)return;const a=document.createElement('a');a.href=resultUrl;a.download=resultName;document.body.appendChild(a);a.click();a.remove();});
-window.addEventListener('pagehide',()=>{selection++;clearOriginal();input('file').value='';error();status();});
+window.addEventListener('pagehide',()=>{selection++;clearOriginal();input('file').value='';error();status('Choose a JPG, PNG or WebP image to begin.');});
 

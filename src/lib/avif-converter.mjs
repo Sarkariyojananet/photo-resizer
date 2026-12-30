@@ -1,4 +1,4 @@
-import {inspectImage,hasJpegEoi,sanitizeBaseName} from './resize-image.mjs';
+import {inspectImage,hasJpegEoi,safeOutputBase} from './resize-image.mjs';
 export const AVIF_LIMITS=Object.freeze({inputBytes:12*1024*1024,outputBytes:20*1024*1024,side:4096,pixels:8_000_000,propertyPixels:24_000_000,boxes:4096});
 const bad=()=>{throw Error('The AVIF file is damaged, incomplete or unsupported.');};
 export function inspectStillAvif(input){
@@ -47,5 +47,5 @@ export function validateAvifExport(bytes,type,w,h){
  if(meta.type!==type||meta.width!==w||meta.height!==h||type==='image/jpeg'&&!hasJpegEoi(bytes))throw Error('Output format or dimensions failed verification.');
  return meta;
 }
-export function avifOutputName(name,type){if(!Object.hasOwn(AVIF_TARGETS,type))throw Error('Choose PNG, JPG or WebP.');let base=sanitizeBaseName(name,80).replace(/[\u061c\u200e\u200f]/g,'_').replace(/[. ]+$/g,'')||'image';if(/^(?:CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³])(?:[. ]|$)/i.test(base))base='image-'+base;return base+'-converted.'+AVIF_TARGETS[type];}
+export function avifOutputName(name,type){if(!Object.hasOwn(AVIF_TARGETS,type))throw Error('Choose PNG, JPG or WebP.');return safeOutputBase(name,80,'image-')+'-converted.'+AVIF_TARGETS[type];}
 

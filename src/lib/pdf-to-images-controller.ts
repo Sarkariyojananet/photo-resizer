@@ -36,8 +36,8 @@ function trigger(url:string,filename:string){const a=document.createElement('a')
 function addResult(r:Result){
  const li=document.createElement('li');li.className='rounded-lg border border-line p-3 grid grid-cols-[80px_1fr] gap-3 items-center';li.dataset.page=String(r.page);
  const img=document.createElement('img');img.src=r.url;img.alt='Page '+r.page+' image';img.className='w-full max-h-28 object-contain rounded border border-line';
- const body=document.createElement('div');body.className='min-w-0 space-y-2';const label=document.createElement('p');label.className='font-semibold text-sm break-words';label.textContent='Page '+r.page+' · '+r.width+' × '+r.height+' px';
- const meta=document.createElement('p');meta.className='text-xs text-muted break-words';meta.textContent=r.name+' · '+size(r.blob.size);
+ const body=document.createElement('div');body.className='min-w-0 space-y-2';const label=document.createElement('p');label.className='font-semibold text-sm wrap-break-word';label.textContent='Page '+r.page+' · '+r.width+' × '+r.height+' px';
+ const meta=document.createElement('p');meta.className='text-xs text-muted wrap-break-word';meta.textContent=r.name+' · '+size(r.blob.size);
  const button=document.createElement('button');button.type='button';button.className='min-h-11 rounded-lg border border-line px-3 py-2 text-sm font-semibold text-accent-dark';button.textContent='Download page '+r.page;button.dataset.download=String(r.page);button.addEventListener('click',()=>trigger(r.url,r.name));
  body.append(label,meta,button);li.append(img,body);list.append(li);e('empty').hidden=true;
 }

@@ -22,7 +22,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 <div id="picker-viewport" class="min-h-44 rounded-lg border border-line checker overflow-auto p-2" aria-label="Scrollable image preview">
 <p id="picker-empty" class="text-sm text-muted text-center py-16">Choose an image to begin</p><div id="picker-stage" hidden><canvas id="picker-canvas" width="0" height="0" tabindex="0" aria-label="Image for pixel sampling" aria-describedby="picker-instructions" role="img">Image color sampling requires a browser canvas.</canvas><div id="picker-marker" hidden aria-hidden="true"></div></div>
 </div>
-<p id="picker-status" role="status" aria-live="polite" class="text-sm text-muted break-words"></p><p id="picker-error" role="alert" class="text-sm font-semibold text-red-800 break-words"></p>
+<p id="picker-status" role="status" aria-live="polite" class="text-sm text-muted wrap-break-word"></p><p id="picker-error" role="alert" class="text-sm font-semibold text-red-800 wrap-break-word"></p>
 </div>
 <div class="card min-w-0 space-y-4"><h2 class="text-xl font-bold">2. Selected pixel and color codes</h2>
 <fieldset id="picker-coordinates" disabled class="disabled:opacity-50"><legend class="text-sm font-semibold mb-2">Coordinates (zero-based)</legend><div class="grid grid-cols-2 gap-3"><label class="text-sm font-semibold min-w-0">X (column)<input id="picker-x" type="number" min="0" step="1" inputmode="numeric" class="mt-1 w-full min-h-11 rounded-lg border border-line p-3 block font-normal"/></label><label class="text-sm font-semibold min-w-0">Y (row)<input id="picker-y" type="number" min="0" step="1" inputmode="numeric" class="mt-1 w-full min-h-11 rounded-lg border border-line p-3 block font-normal"/></label></div><p id="picker-coordinate-limits" class="text-xs text-muted mt-2">X and Y start at zero in the top-left corner.</p></fieldset>
@@ -33,7 +33,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 {[{id:'hex',label:'HEX (RGB)'},{id:'rgb',label:'RGB'},{id:'hex-alpha',label:'HEX with alpha'},{id:'rgba',label:'RGBA'}].map(v=><div><label for={'picker-'+v.id} class="text-sm font-semibold">{v.label}</label><div class="flex gap-2 mt-1"><input id={'picker-'+v.id} readonly spellcheck="false" class="w-full min-w-0 min-h-11 rounded-lg border border-line p-3 text-sm font-mono" placeholder="—"/><button type="button" class="min-h-11 rounded-lg border border-line px-3 text-sm text-accent-dark font-semibold" data-copy={v.id} aria-label={'Copy '+v.label}>Copy</button></div></div>)}
 </fieldset>
 <p id="picker-alpha" class="text-sm text-muted" aria-live="polite">Alpha: —</p><p id="picker-alpha-note" class="text-xs text-muted">HEX and RGB omit transparency. Use RGBA or eight-digit HEX to retain the sampled alpha channel.</p>
-<p id="picker-copy-status" role="status" aria-live="polite" class="text-sm text-muted break-words"></p>
+<p id="picker-copy-status" role="status" aria-live="polite" class="text-sm text-muted wrap-break-word"></p>
 </div></section>
 <article class="prose-local mt-12">
 <h2>How to pick a color from an image</h2><ol class="list-decimal pl-6 space-y-2"><li>Choose a supported still image from your device.</li><li>Click or tap a pixel in the preview. Zoom or enter the X and Y position if the area is small.</li><li>Compare the selected color swatch, HEX and RGB values, and alpha. Copy the format suitable for your design or stylesheet.</li></ol>

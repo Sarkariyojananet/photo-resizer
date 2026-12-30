@@ -13,6 +13,10 @@ function qualityCandidates(quality,target,lossless){
  return out;
 }
 // Try real encoded sizes; never claim a guaranteed target or assume byte size is strictly monotonic.
+/**
+ * @param {{ encode: (w: number, h: number, q: number) => Promise<Blob>, width: number, height: number, target: number | null, quality: number, allowResize?: boolean, lossless?: boolean, cancelled?: () => boolean }} options
+ * @returns {Promise<{ blob: Blob, width: number, height: number, quality: number, attempts: number, metTarget: boolean } | null>}
+ */
 export async function findCompressed({encode,width,height,target,quality,allowResize,lossless,cancelled=()=>false}){
  let smallest=null, attempts=0; const scales=allowResize?TARGET_SCALES:[1], seenDims=new Set();
  const qValues=qualityCandidates(quality,target,lossless);
@@ -28,5 +32,6 @@ export async function findCompressed({encode,width,height,target,quality,allowRe
   }
   if(best)return {...best,metTarget:!target||best.blob.size<=target,attempts};
  }
+ if(!smallest)return null;
  return {...smallest,metTarget:false,attempts};
 }

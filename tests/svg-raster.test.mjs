@@ -5,3 +5,11 @@ test('SVG source dimensions from pixel lengths or viewBox',()=>{assert.deepEqual
 test('bounded raster dimensions',()=>{assert.deepEqual(validateRasterDimensions(4096,1),{width:4096,height:1});for(const [w,h] of [[0,1],[4097,1],[4000,3000],[2.5,1],[NaN,1]])assert.throws(()=>validateRasterDimensions(w,h));});
 test('safe real raster suffix and reserved names',()=>{assert.equal(svgRasterName('logo-resized.svg','image/png'),'logo-resized-converted.png');assert.equal(svgRasterName('CON.preview.svg','image/jpeg'),'_CON.preview-converted.jpg');assert.equal(svgRasterName('LPT\u00B2.demo.svg','image/webp'),'_LPT\u00B2.demo-converted.webp');assert.throws(()=>svgRasterName('logo.svg','image/gif'));});
 test('preflight prevents resource syntax before XML parsing',()=>{const wrap=s=>'<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10">'+s+'</svg>';for(const bad of ['<script/>','<foreignObject/>','<image href="https://example.invalid/image.png"/>','<path d="M0 0L1 1" fill="url(https://example.invalid/p)"/>','<rect width="1" height="1" onclick="x()"/>','<rect width="1" height="1" style="fill:red"/>','<use href="#local"/>','<style/>'])assert.throws(()=>preflightSvg(wrap(bad)));assert(preflightSvg(wrap('<rect width="1" height="1" fill="url(#local)"/>')).includes('local'));});
+test('preflight allows XML comments, predefined entities and harmless desc text while enforcing UTF-8 byte size',()=>{
+ const clean='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><!-- <script> --><desc>R&amp;D style = clean src = photo</desc><rect width="10" height="10" fill="#12685e"/></svg>';
+ const stripped=preflightSvg(clean);
+ assert(!stripped.includes('<script>'));
+ assert(stripped.includes('R&amp;D'));
+ assert.throws(()=>preflightSvg('<svg xmlns="http://www.w3.org/2000/svg"><!-- unclosed'),/comment/);
+ assert.throws(()=>preflightSvg('<svg xmlns="http://www.w3.org/2000/svg"><desc>'+('é'.repeat(600000))+'</desc></svg>'),/1 MB/);
+});

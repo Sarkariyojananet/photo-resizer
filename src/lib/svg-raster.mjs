@@ -1,4 +1,4 @@
-import {sanitizeBaseName} from './resize-image.mjs';
+import {safeOutputBase} from './resize-image.mjs';
 export const SVG_LIMITS=Object.freeze({bytes:1024*1024,nodes:3000,depth:24,side:4096,pixels:8000000,number:1000000});
 const NS='http://www.w3.org/2000/svg',XMLNS='http://www.w3.org/2000/xmlns/';
 const invalid=(what)=>{throw Error(what);};
@@ -6,18 +6,21 @@ export function validateRasterDimensions(width,height){
  if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||width>SVG_LIMITS.side||height>SVG_LIMITS.side||width*height>SVG_LIMITS.pixels)invalid('Choose whole dimensions up to 4,096 px per side and 8 megapixels.');
  return {width,height};
 }
-export function svgRasterName(name,mime){const ext={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'}[mime];if(!ext)invalid('Unsupported output format.');const base=sanitizeBaseName(name,100),reserved=/^(?:CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³]|CONIN\$|CONOUT\$)$/i.test(base.split('.')[0].trim());return (reserved?'_':'')+base+'-converted.'+ext;}
+export function svgRasterName(name,mime){const ext={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'}[mime];if(!ext)invalid('Unsupported output format.');return safeOutputBase(name,100,'_')+'-converted.'+ext;}
 export function preflightSvg(source){
- if(typeof source!=='string'||!source.trim()||source.length>SVG_LIMITS.bytes)invalid('Choose a non-empty SVG no larger than 1 MB.');
+ if(typeof source!=='string'||!source.trim()||new TextEncoder().encode(source).length>SVG_LIMITS.bytes)invalid('Choose a non-empty SVG no larger than 1 MB.');
  let text=source.replace(/^\uFEFF/,'').trim();
- // An ordinary XML declaration is permitted; all declarations, PIs and entity references are otherwise blocked.
+ // An ordinary XML declaration is permitted; all other declarations, PIs and non-predefined entity references are blocked.
  text=text.replace(/^<\?xml\s+version\s*=\s*["']1\.[01]["'](?:\s+encoding\s*=\s*["']UTF-8["'])?(?:\s+standalone\s*=\s*["'](?:yes|no)["'])?\s*\?>/i,'').trim();
- if(/<\?|<!\s*(?:DOCTYPE|ENTITY|\[CDATA\[)|&/i.test(text))invalid('SVG declarations, processing instructions, CDATA and entity references are not supported.');
- // Reject executable or resource-bearing syntax before parsing even an inert XML document.
- if(/\b(?:href|src|style|base|on[a-z]+)\s*=/i.test(text))invalid('SVG event handlers, style attributes and resource references are not supported.');
- if(/url\s*\((?!\s*#[A-Za-z_][A-Za-z0-9_.-]{0,99}\s*\))/i.test(text))invalid('External SVG paint references are not supported.');
+ text=text.replace(/<!--[\s\S]*?-->/g,'');
+ if(/<!--|-->/.test(text))invalid('Malformed SVG comment.');
+ if(/<\?|<!\s*(?:DOCTYPE|ENTITY|\[CDATA\[)|<!|&(?!(?:amp|lt|gt|quot|apos);)/i.test(text))invalid('SVG declarations, processing instructions, CDATA and entity references are not supported.');
  const safeTags=new Set(['svg','g','path','rect','circle','ellipse','line','polyline','polygon','defs','linearGradient','radialGradient','stop','title','desc']);
  for(const match of text.matchAll(/<\s*([A-Za-z_][A-Za-z0-9_.:-]*)\b/g))if(!safeTags.has(match[1]))invalid('Unsupported SVG element: '+match[1]+'.');
+ // Check executable or resource-bearing syntax inside markup tags, not plain text inside <title>/<desc>.
+ const markupOnly=text.replace(/>[^<]*</g,'><');
+ if(/\b(?:href|src|style|base|on[a-z]+)\s*=/i.test(markupOnly))invalid('SVG event handlers, style attributes and resource references are not supported.');
+ if(/url\s*\((?!\s*#[A-Za-z_][A-Za-z0-9_.-]{0,99}\s*\))/i.test(markupOnly))invalid('External SVG paint references are not supported.');
  return text;
 }
 const numberPattern='[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?';

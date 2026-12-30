@@ -48,5 +48,5 @@ button('run').addEventListener('click',()=>{
  finally{if(canvas){canvas.width=0;canvas.height=0;}}
 });
 button('download').addEventListener('click',()=>{if(!resultUrl)return;const link=document.createElement('a');link.href=resultUrl;link.download=resultName;document.body.appendChild(link);link.click();link.remove();});
-window.addEventListener('pagehide',()=>{selection++;clearOriginal();input('file').value='';error();status();});
+window.addEventListener('pagehide',()=>{selection++;clearOriginal();input('file').value='';error();status('Choose a PNG image to begin.');});
 

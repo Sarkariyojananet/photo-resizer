@@ -1,14 +1,11 @@
-import {sanitizeBaseName} from './resize-image.mjs';
+import {sanitizeBaseName,safeOutputBase} from './resize-image.mjs';
 export const VECTOR_LIMITS=Object.freeze({bytes:10*1024*1024,side:1024,pixels:1000000,exactColors:64,edges:180000,contours:20000,svgBytes:2000000});
 export function validateVectorDimensions(width,height){
  if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||width>VECTOR_LIMITS.side||height>VECTOR_LIMITS.side||width*height>VECTOR_LIMITS.pixels)
   throw Error('Choose a PNG up to 1,024 px per side and one million pixels.');
  return {width,height};
 }
-export function svgOutputName(name){
- const base=sanitizeBaseName(name,100),reserved=/^(?:CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³]|CONIN\$|CONOUT\$)$/i.test(base.split('.')[0].trim());
- return (reserved?'_':'')+base+'-vector.svg';
-}
+export function svgOutputName(name){return safeOutputBase(name,100,'_')+'-vector.svg';}
 const packed=(r,g,b,a)=>((r*256+g)*256+b)*256+a;
 const binKey=(r,g,b,a)=>((a===255?15:Math.min(14,Math.max(1,a>>4)))<<12)|((r>>4)<<8)|((g>>4)<<4)|(b>>4);
 function makeBox(points){

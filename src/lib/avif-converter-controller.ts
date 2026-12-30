@@ -24,7 +24,8 @@ file.addEventListener('change',async()=>{
  }catch(err){if(token===selection){file.value='';dropOriginal();error(err instanceof Error?err.message:'Unable to decode AVIF.');status('Unable to read image.');}}
  finally{decoded?.close();readPending=false;if(token===selection)reading=false;controls();}
 });
-for(const field of [format,quality,bg])field.addEventListener('input',()=>{invalidate();controls();e('quality-value').textContent=quality.value+'%';error('');status('Settings changed. Convert again.');});
+format.addEventListener('change',()=>{invalidate();controls();e('quality-value').textContent=quality.value+'%';error('');status('Settings changed. Convert again.');});
+for(const field of [quality,bg])field.addEventListener('input',()=>{invalidate();controls();e('quality-value').textContent=quality.value+'%';error('');status('Settings changed. Convert again.');});
 run.addEventListener('click',async()=>{
  if(!bitmap||encoding||reading)return;invalidate();const token=generation;encoding=true;controls();error('');status('Converting AVIF...');let canvas:HTMLCanvasElement|null=null,verified:ImageBitmap|null=null;
  try{

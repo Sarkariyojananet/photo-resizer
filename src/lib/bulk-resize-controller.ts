@@ -66,7 +66,7 @@ function renderRows() {
     top.append(node('h3',row.file.name,'font-semibold break-all min-w-0 text-sm'));
     const label = {queued:'Waiting',working:'Resizing',done:'Ready',error:'Could not resize',cancelled:'Cancelled'}[row.state];
     top.append(node('span',label, 'rounded px-2 py-1 text-xs font-semibold '+(row.state==='done'?'bg-mint text-accent-dark':row.state==='error'?'bg-red-100 text-red-900':'bg-paper text-muted')));
-    li.append(top,node('p','Original: '+(row.original?dimensions(row.original)+' · ':'')+bytes(row.file.size),'text-xs text-muted break-words'));
+    li.append(top,node('p','Original: '+(row.original?dimensions(row.original)+' · ':'')+bytes(row.file.size),'text-xs text-muted wrap-break-word'));
     if(row.message)li.append(node('p',row.message,row.state==='error'?'text-sm font-semibold text-red-800':'text-xs text-muted'));
     if(row.result) {
       const result=row.result;
@@ -74,7 +74,7 @@ function renderRows() {
       const preview=node('img','','w-full max-h-30 object-contain rounded border border-line bg-paper p-1');
       preview.src=result.previewUrl;preview.alt='Resized preview of '+row.file.name;
       const details=node('div','','min-w-0 space-y-1');
-      details.append(node('p',dimensions(result)+' · '+bytes(result.blob.size),'text-sm font-semibold break-words'),node('p',result.name,'text-xs text-muted break-all'));
+      details.append(node('p',dimensions(result)+' · '+bytes(result.blob.size),'text-sm font-semibold wrap-break-word'),node('p',result.name,'text-xs text-muted break-all'));
       const get=node('button','Download image','min-h-11 mt-1 rounded-lg border border-line px-3 py-2 text-sm font-semibold text-accent-dark disabled:opacity-50');
       get.type='button';get.disabled=busy;get.dataset.download=String(index);
       get.setAttribute('aria-label','Download '+result.name);

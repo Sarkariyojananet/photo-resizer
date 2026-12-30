@@ -1,5 +1,15 @@
 // Source inventory and original page-specific drafts. See docs/IMAGE-TOOLS-ROADMAP.md.
-export const imageTools = [
+type ImageTool = {
+  slug: string;
+  title: string;
+  reference: string;
+  status: 'available' | 'planned';
+  description: string;
+  intro: string;
+  steps: readonly string[];
+  checks: readonly string[];
+};
+export const imageTools: readonly ImageTool[] = [
   {
     "slug": "resize-image",
     "title": "Resize Image",

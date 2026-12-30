@@ -1,4 +1,4 @@
-import {inspectImage,hasJpegEoi,sanitizeBaseName} from './resize-image.mjs';
+import {inspectImage,hasJpegEoi,safeOutputBase} from './resize-image.mjs';
 export const FORMAT_LABELS=Object.freeze({'image/jpeg':'JPG','image/png':'PNG','image/webp':'WebP'});
 export function inspectConversionImage(bytes){
  const u=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes);
@@ -15,8 +15,7 @@ export function validateConversion(source,target,requiredSource=""){
 }
 export function conversionName(name,target){
  if(!Object.hasOwn(FORMAT_LABELS,target))throw Error('Unknown output format.');
- let base=sanitizeBaseName(name,80).replace(/[\u061c\u200e\u200f]/g,'_').replace(/[. ]+$/g,'')||'image';
- if(/^(?:CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³])(?:[. ]|$)/i.test(base))base='image-'+base;
+ const base=safeOutputBase(name,80,'image-');
  const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[target];
  return base+'-converted.'+ext;
 }

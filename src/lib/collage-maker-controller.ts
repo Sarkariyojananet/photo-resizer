@@ -19,7 +19,7 @@ function render(focusIndex=-1,focusAction=''){
  photos.forEach((p,i)=>{
   const li=document.createElement('li');li.className='rounded-lg border border-line p-3 flex flex-wrap items-center gap-3';li.dataset.index=String(i);
   const img=document.createElement('img');img.src=p.thumb;img.alt='';img.className='w-16 h-16 object-contain rounded-md border border-line checker';
-  const details=document.createElement('div');details.className='min-w-0 flex-1 text-sm break-words';details.textContent=(i+1)+'. '+p.name+' · '+p.bitmap.width+' × '+p.bitmap.height+' px';
+  const details=document.createElement('div');details.className='min-w-0 flex-1 text-sm wrap-break-word';details.textContent=(i+1)+'. '+p.name+' · '+p.bitmap.width+' × '+p.bitmap.height+' px';
   const actions=document.createElement('div');actions.className='flex flex-wrap gap-2 w-full';
   for(const [label,action,disabled] of [['Move earlier','up',i===0],['Move later','down',i===photos.length-1],['Remove','remove',false]] as const){
    const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.action=action;b.className='min-h-11 px-3 py-2 text-sm font-semibold rounded-lg border border-line text-accent-dark disabled:opacity-50';b.disabled=disabled||loading;

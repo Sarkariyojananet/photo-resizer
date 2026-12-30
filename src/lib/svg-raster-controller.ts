@@ -10,7 +10,7 @@ function refresh(){button('run').disabled=!source||busy;button('cancel').disable
 function clearResult(){generation++;if(resultUrl)URL.revokeObjectURL(resultUrl);resultUrl='';resultName='';img('result').removeAttribute('src');img('result').hidden=true;e('result-empty').hidden=false;e('result-stats').textContent='';button('download').disabled=true;refresh();}
 function clearOriginal(){source=null;sourceSvg='';clearResult();if(originalUrl)URL.revokeObjectURL(originalUrl);originalUrl='';img('original').removeAttribute('src');img('original').hidden=true;e('original-empty').hidden=false;e('file-info').textContent='';e('original-stats').textContent='';settings.disabled=true;button('clear').disabled=true;}
 function options(){const type=select('format').value;e('quality-field').hidden=type==='image/png';input('quality').disabled=type==='image/png';e('background-field').hidden=type!=='image/jpeg';input('background').disabled=type!=='image/jpeg';e('quality-value').textContent=input('quality').value+'%';e('background-value').textContent=input('background').value.toUpperCase();e('note').textContent=type==='image/png'?'PNG retains transparent regions and uses lossless output encoding.':type==='image/jpeg'?'JPG replaces transparency with the chosen background and uses lossy compression.':'WebP can retain transparency; browser WebP encoding support is required.';}
-function syncLocked(){if(!source||!input('lock').checked)return;const val=input(lastAxis).valueAsNumber;if(!Number.isInteger(val)||val<1)return;const other=lastAxis==='width'?'height':'width';input(other).value=String(Math.max(1,Math.round(val*(lastAxis==='width'?sourceHeight/sourceWidth:sourceWidth/sourceHeight))));}
+function syncLocked(){if(!source||!input('lock').checked)return;const val=input(lastAxis).valueAsNumber,other=lastAxis==='width'?'height':'width';if(!Number.isInteger(val)||val<1){input(other).value='';return;}input(other).value=String(Math.max(1,Math.round(val*(lastAxis==='width'?sourceHeight/sourceWidth:sourceWidth/sourceHeight))));}
 input('file').addEventListener('change',async()=>{
  const token=++selection;clearOriginal();error();status();const f=input('file').files?.[0];if(!f)return;button('clear').disabled=false;status('Validating SVG.');
  let url='';
@@ -50,6 +50,6 @@ button('run').addEventListener('click',async()=>{
  finally{if(renderUrl)URL.revokeObjectURL(renderUrl);if(canvas){canvas.width=0;canvas.height=0;}busy=false;refresh();}
 });
 button('download').addEventListener('click',()=>{if(!resultUrl)return;const link=document.createElement('a');link.href=resultUrl;link.download=resultName;document.body.appendChild(link);link.click();link.remove();});
-window.addEventListener('pagehide',()=>{selection++;clearOriginal();input('file').value='';error();status();});
+window.addEventListener('pagehide',()=>{selection++;clearOriginal();input('file').value='';error();status('Choose an SVG file to begin.');});
 
 
